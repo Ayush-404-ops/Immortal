@@ -1,137 +1,273 @@
-import { Link } from "react-router-dom";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { lazy, useState } from "react";
+import { ArrowDown, ArrowUpRight, Check, Copy, FileText, MessageSquare } from "lucide-react";
 import CursorRevealHeading from "../components/CursorRevealHeading";
-import Stats from "../components/Stats";
-import TechMarquee from "../components/TechMarquee";
-import ProjectIndex from "../components/ProjectIndex";
+import WorkAccordion from "../components/WorkAccordion";
+import LazySection from "../components/LazySection";
+import { GithubIcon, LinkedinIcon } from "../components/icons";
 import { siteConfig } from "../data/site";
-import { notes } from "../data/notes";
-import { useMotionPreference } from "../context/MotionContext";
+
+const TicTacToe = lazy(() => import("../components/TicTacToe"));
+const NotesWall = lazy(() => import("../components/NotesWall"));
+
+const STACK_GROUPS = [
+  { label: "Languages", items: ["TypeScript", "JavaScript", "Python"] },
+  { label: "Backend", items: ["Node.js", "Express", "FastAPI", "JWT / RBAC"] },
+  { label: "Frontend", items: ["React (Vite)", "Vue", "Tailwind CSS"] },
+  { label: "Data", items: ["MySQL", "MongoDB", "XGBoost"] },
+  { label: "Tools", items: ["Git", "GitHub Actions", "Octokit", "Anthropic SDK"] },
+];
+
+function SectionFallback({ label }: { label: string }) {
+  return (
+    <div className="border border-line rounded-sm p-6 bg-ink-raised/50 font-mono text-xs text-paper-dim">
+      Loading {label}...
+    </div>
+  );
+}
 
 export default function Home() {
-  const { reducedMotion } = useMotionPreference();
+  const [copied, setCopied] = useState(false);
+
+  async function handleCopyEmail() {
+    if (!siteConfig.email) return;
+    try {
+      await navigator.clipboard.writeText(siteConfig.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      // clipboard unavailable
+    }
+  }
 
   return (
-    <div>
-      {/* Hero — immediate LCP, never held at opacity 0 */}
-      <section className="px-5 sm:px-10 pt-28 sm:pt-40 pb-14 max-w-5xl mx-auto">
-        <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-paper-dim mb-5">
-          <span
-            aria-hidden="true"
-            className="w-1.5 h-1.5 rounded-full bg-signal inline-block"
-          />
-          <span>{siteConfig.availability}</span>
-        </div>
-
+    <div className="max-w-4xl mx-auto px-4 sm:px-8">
+      {/* 1. Hero (#top) */}
+      <section
+        id="top"
+        className="scroll-section pt-28 sm:pt-36 pb-16 sm:pb-20"
+      >
         <CursorRevealHeading />
 
-        <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight text-paper-dim leading-[1.18] max-w-2xl mt-6">
+        <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight text-paper leading-[1.2] max-w-2xl mt-6">
           {siteConfig.thesis}
         </h1>
 
-        <p className="font-mono text-xs sm:text-sm text-paper-dim mt-6 max-w-xl">
-          {siteConfig.education}
+        <p className="font-mono text-xs sm:text-sm text-paper-dim mt-5 max-w-xl leading-relaxed">
+          {siteConfig.availability} · {siteConfig.alumniOf}
         </p>
 
         <div className="flex flex-wrap items-center gap-3 mt-8">
           <a
             href="#work"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-signal text-ink font-mono text-xs font-medium uppercase tracking-wider hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-signal text-ink font-mono text-xs font-medium uppercase tracking-wider hover:opacity-90 transition-opacity"
           >
-            <span>Inspect flagship work</span>
-            <ArrowDown size={13} aria-hidden="true" />
+            <span>See work</span>
+            <ArrowDown size={14} aria-hidden="true" />
           </a>
-          <Link
-            to="/notes"
-            viewTransition={!reducedMotion}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-sm border border-line-strong text-paper hover:border-signal hover:text-signal font-mono text-xs uppercase tracking-wider transition-colors"
+
+          <a
+            href="#notes"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm border border-line-strong bg-ink-raised/85 text-paper hover:border-signal hover:text-signal font-mono text-xs uppercase tracking-wider transition-colors"
           >
-            <span>Technical notes</span>
-            <ArrowRight size={13} aria-hidden="true" />
-          </Link>
-          <Link
-            to="/resume"
-            viewTransition={!reducedMotion}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-sm border border-line text-paper-dim hover:text-paper hover:border-line-strong font-mono text-xs uppercase tracking-wider transition-colors"
-          >
-            <span>Résumé</span>
-          </Link>
+            <MessageSquare size={13} aria-hidden="true" />
+            <span>Leave a note</span>
+          </a>
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-5 sm:px-10">
-        <Stats />
-      </div>
-
-      <TechMarquee />
-
-      {/* Selected Work Index */}
+      {/* 2. Selected work (#work) */}
       <section
         id="work"
-        aria-labelledby="selected-work-heading"
-        className="px-5 sm:px-10 py-16 sm:py-20 max-w-5xl mx-auto scroll-mt-20"
+        aria-labelledby="heading-work"
+        className="scroll-section py-14 sm:py-16 border-t border-line"
       >
-        <div className="flex items-baseline justify-between gap-4 mb-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-6">
           <h2
-            id="selected-work-heading"
+            id="heading-work"
             className="font-mono text-xs text-signal uppercase tracking-wider"
           >
             Selected work
           </h2>
-          <span className="font-mono text-[11px] text-paper-dim hidden sm:inline">
-            Click any dossier for architecture &amp; decisions
+          <span className="font-mono text-[11px] text-paper-dim">
+            Select a row to expand details
           </span>
         </div>
 
-        <ProjectIndex />
+        <WorkAccordion />
       </section>
 
-      {/* Technical Notes Preview */}
+      {/* 3. How I think (#about) */}
       <section
-        aria-labelledby="notes-preview-heading"
-        className="px-5 sm:px-10 pb-12 max-w-5xl mx-auto border-t border-line pt-14"
+        id="about"
+        aria-labelledby="heading-about"
+        className="scroll-section py-14 sm:py-16 border-t border-line"
       >
-        <div className="flex items-baseline justify-between gap-4 mb-6">
-          <h2
-            id="notes-preview-heading"
-            className="font-mono text-xs text-signal uppercase tracking-wider"
-          >
-            Engineering notes
-          </h2>
-          <Link
-            to="/notes"
-            className="font-mono text-xs text-paper-dim hover:text-signal transition-colors inline-flex items-center gap-1"
-          >
-            <span>All notes</span>
-            <ArrowRight size={12} aria-hidden="true" />
-          </Link>
-        </div>
+        <h2
+          id="heading-about"
+          className="font-mono text-xs text-signal uppercase tracking-wider mb-6"
+        >
+          How I think
+        </h2>
 
-        <div className="grid sm:grid-cols-2 gap-5">
-          {notes.map((note) => (
-            <Link
-              key={note.slug}
-              to={`/notes/${note.slug}`}
-              viewTransition={!reducedMotion}
-              className="group border border-line rounded-sm p-5 bg-ink-raised/50 hover:border-signal/60 transition-colors flex flex-col justify-between gap-4"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-paper-dim mb-2.5">
-                  <span className="text-signal">{note.relatedProjectName}</span>
-                  <span>{note.readingTime}</span>
-                </div>
-                <h3 className="font-display text-lg font-medium text-paper group-hover:text-signal transition-colors leading-snug">
-                  {note.title}
-                </h3>
-                <p className="text-sm text-paper-dim mt-2 leading-relaxed">
-                  {note.summary}
-                </p>
-              </div>
-              <span className="font-mono text-xs text-paper-dim group-hover:text-signal inline-flex items-center gap-1.5 transition-colors">
-                Read note <ArrowRight size={12} aria-hidden="true" />
-              </span>
-            </Link>
+        <div className="flex flex-col gap-4 text-base text-paper leading-relaxed max-w-2xl">
+          <p>
+            I&apos;m a B.Tech Computer Science student at Nirma University who
+            gravitates toward the parts of a system nobody notices until they
+            break — a permission layer that denies the wrong request, an
+            inference pipeline that scores data in real time, a bot that reviews
+            a pull request before a human gets to it.
+          </p>
+          <p className="text-paper-dim">
+            Most of what I build starts as a way to prove I understand a system
+            well enough to get the fundamentals right: schema design, access
+            control, real-time inference, and the glue code connecting each
+            layer end to end.
+          </p>
+          <p className="text-paper-dim">
+            I&apos;d rather focus on a few projects I can explain in real depth
+            than a long list of half-finished ones.
+          </p>
+        </div>
+      </section>
+
+      {/* 4. Stack (#stack) */}
+      <section
+        id="stack"
+        aria-labelledby="heading-stack"
+        className="scroll-section py-14 sm:py-16 border-t border-line"
+      >
+        <h2
+          id="heading-stack"
+          className="font-mono text-xs text-signal uppercase tracking-wider mb-6"
+        >
+          Stack
+        </h2>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6">
+          {STACK_GROUPS.map((group) => (
+            <div key={group.label}>
+              <p className="font-mono text-[10px] uppercase tracking-wider text-signal mb-2">
+                {group.label}
+              </p>
+              <ul className="flex flex-col gap-1 text-sm text-paper">
+                {group.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
           ))}
+        </div>
+      </section>
+
+      {/* 5. Take a break (#play) */}
+      <section
+        id="play"
+        aria-labelledby="heading-play"
+        className="scroll-section py-14 sm:py-16 border-t border-line"
+      >
+        <h2
+          id="heading-play"
+          className="font-mono text-xs text-signal uppercase tracking-wider mb-2"
+        >
+          Take a break
+        </h2>
+        <p className="text-sm text-paper-dim mb-6">
+          A quick round of tic-tac-toe — play against the computer or locally.
+        </p>
+
+        <LazySection id="play" fallback={<SectionFallback label="tic-tac-toe" />}>
+          <TicTacToe />
+        </LazySection>
+      </section>
+
+      {/* 6. Notes (#notes) */}
+      <section
+        id="notes"
+        aria-labelledby="heading-notes"
+        className="scroll-section py-14 sm:py-16 border-t border-line"
+      >
+        <h2
+          id="heading-notes"
+          className="font-mono text-xs text-signal uppercase tracking-wider mb-2"
+        >
+          Notes
+        </h2>
+        <p className="text-sm text-paper-dim mb-6">
+          Leave a short note on the visitor wall.
+        </p>
+
+        <LazySection id="notes" fallback={<SectionFallback label="notes wall" />}>
+          <NotesWall />
+        </LazySection>
+      </section>
+
+      {/* 7. Contact (#contact) */}
+      <section
+        id="contact"
+        aria-labelledby="heading-contact"
+        className="scroll-section py-14 sm:py-16 border-t border-line"
+      >
+        <h2
+          id="heading-contact"
+          className="font-mono text-xs text-signal uppercase tracking-wider mb-4"
+        >
+          Contact
+        </h2>
+
+        <p className="font-display text-xl sm:text-2xl font-medium text-paper max-w-xl leading-snug">
+          {siteConfig.availability}.
+        </p>
+
+        <div className="flex flex-wrap items-center gap-4 mt-6">
+          {siteConfig.email && (
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm border border-line-strong bg-ink-raised hover:border-signal font-mono text-xs text-paper hover:text-signal transition-colors cursor-pointer"
+            >
+              <span>{siteConfig.email}</span>
+              {copied ? (
+                <Check size={13} className="text-status-ok" aria-label="Copied" />
+              ) : (
+                <Copy size={13} aria-hidden="true" />
+              )}
+            </button>
+          )}
+
+          <a
+            href={siteConfig.githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-sm border border-line-strong bg-ink-raised hover:border-signal font-mono text-xs text-paper hover:text-signal transition-colors"
+          >
+            <GithubIcon size={14} />
+            <span>github.com/{siteConfig.githubHandle}</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
+
+          {siteConfig.linkedinUrl && (
+            <a
+              href={siteConfig.linkedinUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm border border-line-strong bg-ink-raised hover:border-signal font-mono text-xs text-paper hover:text-signal transition-colors"
+            >
+              <LinkedinIcon size={14} />
+              <span>LinkedIn</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          )}
+
+          {siteConfig.hasResumePdf && (
+            <a
+              href="/resume.pdf"
+              download
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-signal text-ink font-mono text-xs font-medium hover:opacity-90 transition-opacity"
+            >
+              <FileText size={13} aria-hidden="true" />
+              <span>Download résumé</span>
+            </a>
+          )}
         </div>
       </section>
     </div>

@@ -1,41 +1,41 @@
-import { lazy, Suspense } from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useParams } from "react-router-dom";
 import { MotionProvider } from "./context/MotionContext";
+import { ThemeProvider } from "./context/ThemeContext";
 import Shell from "./components/Shell";
 import Home from "./pages/Home";
 
-const Info = lazy(() => import("./pages/Info"));
-const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
-const Notes = lazy(() => import("./pages/Notes"));
-const NoteDetail = lazy(() => import("./pages/NoteDetail"));
-const Resume = lazy(() => import("./pages/Resume"));
+function HashRedirect({ target }: { target: string }) {
+  useEffect(() => {
+    window.location.replace(`/${target}`);
+  }, [target]);
+  return <Navigate to={`/${target}`} replace />;
+}
 
-function RouteFallback() {
-  return (
-    <div className="px-5 sm:px-10 pt-36 pb-20 max-w-5xl mx-auto font-mono text-xs text-paper-dim">
-      Loading view...
-    </div>
-  );
+function WorkHashRedirect() {
+  const { slug } = useParams();
+  const target = slug ? `#work-${slug}` : "#work";
+  useEffect(() => {
+    window.location.replace(`/${target}`);
+  }, [target]);
+  return <Navigate to={`/${target}`} replace />;
 }
 
 export default function App() {
   return (
-    <MotionProvider>
-      <BrowserRouter>
-        <Shell>
-          <Suspense fallback={<RouteFallback />}>
+    <ThemeProvider>
+      <MotionProvider>
+        <BrowserRouter>
+          <Shell>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/info" element={<Info />} />
-              <Route path="/work/:slug" element={<ProjectDetail />} />
-              <Route path="/notes" element={<Notes />} />
-              <Route path="/notes/:slug" element={<NoteDetail />} />
-              <Route path="/resume" element={<Resume />} />
+              <Route path="/info" element={<HashRedirect target="#about" />} />
+              <Route path="/work/:slug" element={<WorkHashRedirect />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
-          </Suspense>
-        </Shell>
-      </BrowserRouter>
-    </MotionProvider>
+          </Shell>
+        </BrowserRouter>
+      </MotionProvider>
+    </ThemeProvider>
   );
 }

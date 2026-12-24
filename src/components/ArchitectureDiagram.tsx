@@ -67,7 +67,7 @@ export default function ArchitectureDiagram({
               markerHeight="4.5"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="rgba(237,237,237,0.35)" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-line-strong)" />
             </marker>
             <marker
               id="arrow-signal"
@@ -78,7 +78,7 @@ export default function ArchitectureDiagram({
               markerHeight="4.5"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ff7a29" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-signal)" />
             </marker>
           </defs>
 
@@ -100,7 +100,7 @@ export default function ArchitectureDiagram({
                   y1={from.y}
                   x2={to.x}
                   y2={to.y}
-                  stroke={isHighlighted ? "#ff7a29" : "rgba(237, 237, 237, 0.22)"}
+                  stroke={isHighlighted ? "var(--color-signal)" : "var(--color-line-strong)"}
                   strokeWidth={isHighlighted ? "0.65" : "0.4"}
                   strokeDasharray={isHighlighted ? undefined : "1.4 1.2"}
                   markerEnd={
@@ -112,7 +112,7 @@ export default function ArchitectureDiagram({
                     x={midX}
                     y={midY - 2.5}
                     textAnchor="middle"
-                    fill={isHighlighted ? "#ff7a29" : "#9a9a9a"}
+                    fill={isHighlighted ? "var(--color-signal)" : "var(--color-paper-dim)"}
                     fontSize="3"
                     fontFamily="IBM Plex Mono, monospace"
                   >

@@ -8,14 +8,17 @@ import {
   FolderGit2,
   Home,
   Info,
+  Moon,
   Printer,
   Sparkles,
+  Sun,
   User,
 } from "lucide-react";
 import { projects } from "../data/projects";
 import { notes } from "../data/notes";
 import { siteConfig } from "../data/site";
 import { useMotionPreference } from "../context/MotionContext";
+import { useTheme } from "../context/ThemeContext";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -30,6 +33,7 @@ export default function CommandPalette({
 }: CommandPaletteProps) {
   const navigate = useNavigate();
   const { reducedMotion, toggleMotion } = useMotionPreference();
+  const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
     if (!open) return;
@@ -186,6 +190,16 @@ export default function CommandPalette({
               icon={<Printer size={14} />}
             >
               Open &amp; print résumé
+            </PaletteItem>
+            <PaletteItem
+              onSelect={() => {
+                toggleTheme();
+                closeAndRestore();
+              }}
+              icon={theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+              hint={theme === "dark" ? "Currently Dark" : "Currently Light"}
+            >
+              Switch to {theme === "dark" ? "light" : "dark"} mode
             </PaletteItem>
             <PaletteItem
               onSelect={() => {
