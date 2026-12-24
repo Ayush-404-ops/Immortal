@@ -1,56 +1,41 @@
-import { useState } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import Preloader from "./components/Preloader";
-import LiquidCursor from "./components/LiquidCursor";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { MotionProvider } from "./context/MotionContext";
+import Shell from "./components/Shell";
 import Home from "./pages/Home";
-import Info from "./pages/Info";
-import ProjectDetail from "./pages/ProjectDetail";
 
-function AnimatedRoutes() {
-  const location = useLocation();
+const Info = lazy(() => import("./pages/Info"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
+const Notes = lazy(() => import("./pages/Notes"));
+const NoteDetail = lazy(() => import("./pages/NoteDetail"));
+const Resume = lazy(() => import("./pages/Resume"));
+
+function RouteFallback() {
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: 0.3 }}
-      >
-        <Routes location={location}>
-          <Route path="/" element={<Home />} />
-          <Route path="/info" element={<Info />} />
-          <Route path="/work/:slug" element={<ProjectDetail />} />
-        </Routes>
-      </motion.div>
-    </AnimatePresence>
+    <div className="px-5 sm:px-10 pt-36 pb-20 max-w-5xl mx-auto font-mono text-xs text-paper-dim">
+      Loading view...
+    </div>
   );
 }
 
-function App() {
-  const [loaded, setLoaded] = useState(false);
-
+export default function App() {
   return (
-    <BrowserRouter>
-      <div className="bg-ink min-h-screen flex flex-col">
-        <Preloader onDone={() => setLoaded(true)} />
-        <LiquidCursor />
-        <div
-          style={{ opacity: loaded ? 1 : 0, transition: "opacity 0.5s ease" }}
-          className="relative z-10 flex flex-col min-h-screen"
-        >
-          <Header />
-          <main className="flex-1">
-            <AnimatedRoutes />
-          </main>
-          <Footer />
-        </div>
-      </div>
-    </BrowserRouter>
+    <MotionProvider>
+      <BrowserRouter>
+        <Shell>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/info" element={<Info />} />
+              <Route path="/work/:slug" element={<ProjectDetail />} />
+              <Route path="/notes" element={<Notes />} />
+              <Route path="/notes/:slug" element={<NoteDetail />} />
+              <Route path="/resume" element={<Resume />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </Shell>
+      </BrowserRouter>
+    </MotionProvider>
   );
 }
-
-export default App;

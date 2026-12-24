@@ -1,60 +1,100 @@
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "./icons";
+import { siteConfig } from "../data/site";
 
-const EMAIL = "your-email@example.com";
-const AVAILABILITY = "Available for internships — Winter 2026";
+const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
+    if (!siteConfig.email) return;
     try {
-      await navigator.clipboard.writeText(EMAIL);
+      await navigator.clipboard.writeText(siteConfig.email);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      // clipboard unavailable — the text itself is still visible/selectable
+      // clipboard unavailable
     }
   }
 
   return (
-    <footer className="border-t border-line px-6 sm:px-10 py-8 mt-20">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <button
-          onClick={handleCopy}
-          className="font-mono text-sm text-paper hover:text-signal transition-colors flex items-center gap-2 w-fit"
-        >
-          {EMAIL}
-          {copied ? <Check size={13} /> : <Copy size={13} />}
-        </button>
+    <footer className="border-t border-line mt-20">
+      <div className="max-w-5xl mx-auto px-5 sm:px-10 py-10">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+          <div className="flex flex-col gap-1.5">
+            {siteConfig.email ? (
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="font-mono text-sm text-paper hover:text-signal transition-colors inline-flex items-center gap-2 w-fit cursor-pointer"
+              >
+                <span>{siteConfig.email}</span>
+                {copied ? (
+                  <Check size={14} className="text-status-ok" aria-label="Copied" />
+                ) : (
+                  <Copy size={14} aria-hidden="true" />
+                )}
+              </button>
+            ) : (
+              <a
+                href={siteConfig.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="font-mono text-sm text-paper hover:text-signal transition-colors inline-flex items-center gap-1.5 w-fit"
+              >
+                <span>github.com/{siteConfig.githubHandle}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
+            <span className="font-mono text-xs text-paper-dim">
+              {siteConfig.availability}
+            </span>
+          </div>
 
-        <span className="font-mono text-xs text-paper-dim">
-          {AVAILABILITY}
-        </span>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              to="/notes"
+              className="font-mono text-xs text-paper-dim hover:text-paper transition-colors"
+            >
+              Notes
+            </Link>
+            <Link
+              to="/resume"
+              className="font-mono text-xs text-paper-dim hover:text-paper transition-colors"
+            >
+              Résumé
+            </Link>
+            <a
+              href={siteConfig.githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub profile"
+              className="text-paper-dim hover:text-signal transition-colors inline-flex items-center"
+            >
+              <GithubIcon size={16} />
+            </a>
+            {siteConfig.linkedinUrl && (
+              <a
+                href={siteConfig.linkedinUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn profile"
+                className="text-paper-dim hover:text-signal transition-colors inline-flex items-center"
+              >
+                <LinkedinIcon size={16} />
+              </a>
+            )}
+          </div>
+        </div>
 
-        <div className="flex items-center gap-4">
-          <a
-            href="https://github.com/Ayush-404-ops"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="GitHub"
-            className="text-paper-dim hover:text-signal transition-colors"
-          >
-            <GithubIcon size={16} />
-          </a>
-          <a
-            href="#"
-            aria-label="LinkedIn"
-            className="text-paper-dim hover:text-signal transition-colors"
-          >
-            <LinkedinIcon size={16} />
-          </a>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mt-8 pt-6 border-t border-line/60 font-mono text-[11px] text-paper-dim">
+          <p>© {CURRENT_YEAR} {siteConfig.name}</p>
+          <p>Press Ctrl+K / ⌘K anywhere to navigate</p>
         </div>
       </div>
-      <p className="font-mono text-[10px] text-paper-dim mt-6">
-        © {new Date().getFullYear()} Ayush Patel
-      </p>
     </footer>
   );
 }

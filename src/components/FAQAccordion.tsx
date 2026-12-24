@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 
 const faqs = [
   {
@@ -16,7 +15,7 @@ const faqs = [
   },
   {
     q: "Are you open to freelance or team projects?",
-    a: "Yes — reach out through the email below and tell me what you're building.",
+    a: "Yes — reach out via GitHub or the contact section below and tell me what you're building.",
   },
 ];
 
@@ -34,8 +33,9 @@ export default function FAQAccordion() {
           return (
             <div key={item.q} className="border-b border-line">
               <button
+                type="button"
                 onClick={() => setOpen(isOpen ? -1 : i)}
-                className="w-full flex items-center justify-between gap-4 py-5 text-left group"
+                className="w-full flex items-center justify-between gap-4 py-5 text-left group cursor-pointer"
                 aria-expanded={isOpen}
               >
                 <span
@@ -45,29 +45,22 @@ export default function FAQAccordion() {
                 >
                   {item.q}
                 </span>
-                <motion.span
-                  animate={{ rotate: isOpen ? 45 : 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="text-paper-dim text-xl leading-none shrink-0"
+                <span
+                  aria-hidden="true"
+                  className={`text-paper-dim text-xl leading-none shrink-0 transition-transform duration-200 ${
+                    isOpen ? "rotate-45 text-signal" : ""
+                  }`}
                 >
                   +
-                </motion.span>
+                </span>
               </button>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <p className="text-paper-dim leading-relaxed pb-5 max-w-xl">
-                      {item.a}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              <div className="accordion-panel" data-open={isOpen}>
+                <div>
+                  <p className="text-paper-dim leading-relaxed pb-5 max-w-xl text-sm sm:text-base">
+                    {item.a}
+                  </p>
+                </div>
+              </div>
             </div>
           );
         })}

@@ -1,5 +1,3 @@
-import { motion } from "framer-motion";
-
 const phases = [
   {
     number: "01",
@@ -29,23 +27,18 @@ export default function ProcessSection() {
       <p className="font-mono text-xs text-signal uppercase tracking-wider mb-8">
         How I build
       </p>
-      <div className="grid sm:grid-cols-2 gap-x-10 gap-y-10">
-        {phases.map((p, i) => (
-          <motion.div
+      <div className="grid sm:grid-cols-2 gap-6">
+        {phases.map((p) => (
+          <div
             key={p.number}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.5, delay: i * 0.08 }}
+            className="border border-line rounded-sm p-5 bg-ink-raised/50"
           >
-            <p className="font-mono text-sm text-paper-dim mb-2">
-              {p.number}
-            </p>
+            <p className="font-mono text-xs text-signal mb-2">{p.number}</p>
             <h3 className="font-display text-xl text-paper font-medium mb-2">
               {p.title}
             </h3>
             <p className="text-paper-dim leading-relaxed text-sm">{p.body}</p>
-          </motion.div>
+          </div>
         ))}
       </div>
     </div>

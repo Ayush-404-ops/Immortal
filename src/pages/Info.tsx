@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import ProcessSection from "../components/ProcessSection";
 import FAQAccordion from "../components/FAQAccordion";
 
@@ -14,54 +13,39 @@ const toolGroups = [
 
 export default function Info() {
   return (
-    <div className="px-6 sm:px-10 pt-32 sm:pt-44 pb-20 max-w-3xl mx-auto">
-      <motion.p
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="font-mono text-xs text-signal uppercase tracking-wider mb-6"
-      >
+    <div className="px-5 sm:px-10 pt-28 sm:pt-40 pb-20 max-w-3xl mx-auto">
+      <p className="font-mono text-xs text-signal uppercase tracking-wider mb-6">
         Info
-      </motion.p>
+      </p>
 
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.1 }}
-        className="flex flex-col gap-5 text-lg text-paper leading-relaxed mb-16"
-      >
-        {/* Placeholder bio — rewrite in your own voice before shipping */}
+      <div className="flex flex-col gap-5 text-base sm:text-lg text-paper leading-relaxed mb-16">
         <p>
-          I'm a B.Tech Computer Science student at Nirma University who's
-          more interested in the parts of a system nobody sees until they
-          break — a permission layer that quietly denies the wrong request,
-          an inference pipeline that scores something in real time instead
-          of on a schedule, a bot that reviews a pull request before a human
-          gets to it.
+          I&apos;m a B.Tech Computer Science student at Nirma University who&apos;s
+          more interested in the parts of a system nobody sees until they break —
+          a permission layer that quietly denies the wrong request, an inference
+          pipeline that scores something in real time instead of on a schedule, a
+          bot that reviews a pull request before a human gets to it.
         </p>
         <p>
           Most of what I build starts as an attempt to prove I actually
-          understand a system well enough to build it correctly — not just
-          make it look finished. That's meant spending more time on the
-          layers underneath the UI: schema design, access control,
-          real-time inference, and the glue code that holds a workflow
-          together end to end.
+          understand a system well enough to build it correctly — not just make
+          it look finished. That&apos;s meant spending more time on the layers
+          underneath the UI: schema design, access control, real-time inference,
+          and the glue code that holds a workflow together end to end.
         </p>
         <p>
-          I'm currently focused on two or three projects I can explain in
+          I&apos;m currently focused on two or three projects I can explain in
           real depth, rather than a long list of half-finished ones.
         </p>
-      </motion.div>
+      </div>
 
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-60px" }}
-        transition={{ duration: 0.6 }}
-      >
-        <p className="font-mono text-xs text-paper-dim uppercase tracking-wider mb-6">
+      <section aria-labelledby="tools-heading">
+        <h2
+          id="tools-heading"
+          className="font-mono text-xs text-paper-dim uppercase tracking-wider mb-6"
+        >
           Tools
-        </p>
+        </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-8">
           {toolGroups.map((g) => (
             <div key={g.label}>
@@ -78,7 +62,7 @@ export default function Info() {
             </div>
           ))}
         </div>
-      </motion.div>
+      </section>
 
       <div className="mt-20 pt-16 border-t border-line">
         <ProcessSection />
