@@ -1,5 +1,15 @@
 import { NOTE_BLOCKLIST } from "./noteBlocklist";
 
+export const ALLOWED_NOTE_COLORS = [
+  "yellow",
+  "pink",
+  "mint",
+  "blue",
+  "lavender",
+] as const;
+
+export type NoteColor = (typeof ALLOWED_NOTE_COLORS)[number];
+
 export const NOTE_LIMITS = {
   maxNameLength: 40,
   minMessageLength: 1,
@@ -12,13 +22,15 @@ export const NOTE_LIMITS = {
 export interface NoteInput {
   name?: unknown;
   message?: unknown;
+  color?: unknown;
   website?: unknown; // hidden honeypot field
   renderedAt?: unknown;
 }
 
 export interface ValidatedNote {
-  name: string;
+  name: string | null;
   message: string;
+  color: NoteColor;
 }
 
 export type ValidationResult =
@@ -43,6 +55,20 @@ export function stripControlChars(input: string): string {
   return out;
 }
 
+export function isRateLimited(
+  recentSubmissionCount: number,
+  limit: number = NOTE_LIMITS.rateLimitPerHour
+): boolean {
+  return recentSubmissionCount >= limit;
+}
+
+export function isValidNoteColor(value: unknown): value is NoteColor {
+  return (
+    typeof value === "string" &&
+    (ALLOWED_NOTE_COLORS as readonly string[]).includes(value)
+  );
+}
+
 export function validateNoteSubmission(
   input: NoteInput,
   options: {
@@ -62,8 +88,7 @@ export function validateNoteSubmission(
 
   // Minimum fill-time check (< 3 seconds after form mount)
   if (typeof input.renderedAt === "number" && Number.isFinite(input.renderedAt)) {
-    const elapsed = nowMs - input.renderedAt;
-    if (elapsed < NOTE_LIMITS.minFillMs) {
+    if (nowMs - input.renderedAt < NOTE_LIMITS.minFillMs) {
       return {
         ok: false,
         error: "Please take a moment before submitting.",
@@ -88,8 +113,8 @@ export function validateNoteSubmission(
     };
   }
 
-  // Optional name validation (default to Anonymous)
-  let cleanName = "Anonymous";
+  // Optional name (nullable in DB when blank)
+  let cleanName: string | null = null;
   if (typeof input.name === "string") {
     const trimmedName = stripControlChars(input.name).trim();
     if (trimmedName.length > NOTE_LIMITS.maxNameLength) {
@@ -99,9 +124,20 @@ export function validateNoteSubmission(
         status: 400,
       };
     }
-    if (trimmedName.length > 0) {
-      cleanName = trimmedName;
+    cleanName = trimmedName.length > 0 ? trimmedName : null;
+  }
+
+  // Strict color enum check (never accept CSS strings or free text)
+  let color: NoteColor = "yellow";
+  if (input.color !== undefined && input.color !== null && input.color !== "") {
+    if (!isValidNoteColor(input.color)) {
+      return {
+        ok: false,
+        error: "Invalid sticky-note color.",
+        status: 400,
+      };
     }
+    color = input.color;
   }
 
   // Optional URL/link rejection
@@ -113,8 +149,8 @@ export function validateNoteSubmission(
     };
   }
 
-  // Simple editable word blocklist
-  const lowered = `${cleanName} ${cleanMessage}`.toLowerCase();
+  // Editable word blocklist
+  const lowered = `${cleanName ?? ""} ${cleanMessage}`.toLowerCase();
   for (const term of blocklist) {
     if (term.trim().length > 0 && lowered.includes(term.toLowerCase())) {
       return {
@@ -130,6 +166,7 @@ export function validateNoteSubmission(
     data: {
       name: cleanName,
       message: cleanMessage,
+      color,
     },
   };
 }

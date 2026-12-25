@@ -1,19 +1,41 @@
 import { describe, expect, it } from "vitest";
-import { NOTE_LIMITS, validateNoteSubmission } from "./noteValidation";
+import {
+  NOTE_LIMITS,
+  isRateLimited,
+  validateNoteSubmission,
+} from "./noteValidation";
 
 const NOW = 1_700_000_010_000;
 const VALID_TIME = NOW - 5000;
 
 describe("validateNoteSubmission", () => {
-  it("accepts a valid note and defaults empty name to Anonymous", () => {
+  it("accepts a valid note, sets blank name to null, and defaults color to yellow", () => {
     const result = validateNoteSubmission(
-      { name: "   ", message: "Clean portfolio layout!", renderedAt: VALID_TIME },
+      { name: "   ", message: "Clean sticky board!", renderedAt: VALID_TIME },
       { nowMs: NOW }
     );
     expect(result).toEqual({
       ok: true,
-      data: { name: "Anonymous", message: "Clean portfolio layout!" },
+      data: { name: null, message: "Clean sticky board!", color: "yellow" },
     });
+  });
+
+  it("accepts allowed pastel colors and rejects arbitrary CSS or unknown colors", () => {
+    for (const color of ["yellow", "pink", "mint", "blue", "lavender"]) {
+      const ok = validateNoteSubmission(
+        { message: "Nice", color, renderedAt: VALID_TIME },
+        { nowMs: NOW }
+      );
+      expect(ok.ok).toBe(true);
+    }
+
+    for (const bad of ["red", "#ff0000", "url(evil)", "yellow; color:red"]) {
+      const rejected = validateNoteSubmission(
+        { message: "Nice", color: bad, renderedAt: VALID_TIME },
+        { nowMs: NOW }
+      );
+      expect(rejected.ok).toBe(false);
+    }
   });
 
   it("rejects empty or whitespace-only messages", () => {
@@ -26,7 +48,10 @@ describe("validateNoteSubmission", () => {
 
   it("rejects messages longer than 280 characters", () => {
     const result = validateNoteSubmission(
-      { message: "a".repeat(NOTE_LIMITS.maxMessageLength + 1), renderedAt: VALID_TIME },
+      {
+        message: "a".repeat(NOTE_LIMITS.maxMessageLength + 1),
+        renderedAt: VALID_TIME,
+      },
       { nowMs: NOW }
     );
     expect(result.ok).toBe(false);
@@ -51,17 +76,16 @@ describe("validateNoteSubmission", () => {
     );
     expect(result).toEqual({
       ok: true,
-      data: { name: "Ayush", message: "Hi there!" },
+      data: { name: "Ayush", message: "Hi there!", color: "yellow" },
     });
   });
 
   it("rejects links when link rule is enabled", () => {
-    const urls = [
+    for (const message of [
       "Visit https://example.com today",
       "Check www.spam-site.org",
       "go to mydomain.com now",
-    ];
-    for (const message of urls) {
+    ]) {
       const result = validateNoteSubmission(
         { message, renderedAt: VALID_TIME },
         { nowMs: NOW, rejectLinks: true }
@@ -96,15 +120,26 @@ describe("validateNoteSubmission", () => {
 
   it("keeps <script> payloads as plain text so React renders them safely escaped", () => {
     const result = validateNoteSubmission(
-      { message: '<script>alert("x")</script>', renderedAt: VALID_TIME },
+      { message: "<script>alert(1)</script>", renderedAt: VALID_TIME },
       { nowMs: NOW }
     );
     expect(result).toEqual({
       ok: true,
       data: {
-        name: "Anonymous",
-        message: '<script>alert("x")</script>',
+        name: null,
+        message: "<script>alert(1)</script>",
+        color: "yellow",
       },
     });
+  });
+});
+
+describe("isRateLimited", () => {
+  it("allows up to 3 submissions per hour and blocks the 4th", () => {
+    expect(isRateLimited(0)).toBe(false);
+    expect(isRateLimited(1)).toBe(false);
+    expect(isRateLimited(2)).toBe(false);
+    expect(isRateLimited(3)).toBe(true);
+    expect(isRateLimited(4)).toBe(true);
   });
 });

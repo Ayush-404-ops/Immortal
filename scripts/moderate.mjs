@@ -1,5 +1,5 @@
 /**
- * Local moderation CLI for visitor notes (Supabase Postgres).
+ * Local moderation CLI for sticky notes (Supabase Postgres).
  * No public admin UI is exposed on the website.
  *
  * Required environment variables:
@@ -10,6 +10,7 @@
  * Usage:
  *   node scripts/moderate.mjs list
  *   node scripts/moderate.mjs approve <uuid>
+ *   node scripts/moderate.mjs reject <uuid>
  *   node scripts/moderate.mjs delete <uuid>
  */
 
@@ -38,7 +39,7 @@ const headers = {
 async function main() {
   if (command === "list") {
     const params = new URLSearchParams({
-      select: "id,name,message,status,created_at",
+      select: "id,name,message,color,status,created_at",
       status: "eq.pending",
       order: "created_at.desc",
     });
@@ -50,7 +51,9 @@ async function main() {
       return;
     }
     for (const r of rows) {
-      console.log(`[${r.id}] ${r.created_at} | ${r.name}: ${r.message}`);
+      console.log(
+        `[${r.id}] (${r.color}) ${r.created_at} | ${r.name || "Anonymous"}: ${r.message}`
+      );
     }
     return;
   }
@@ -69,6 +72,20 @@ async function main() {
     return;
   }
 
+  if (command === "reject" && id) {
+    const res = await fetch(
+      `${url}/rest/v1/notes?id=eq.${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        headers: { ...headers, Prefer: "return=representation" },
+        body: JSON.stringify({ status: "rejected" }),
+      }
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    console.log(`Rejected note ${id}`);
+    return;
+  }
+
   if (command === "delete" && id) {
     const res = await fetch(
       `${url}/rest/v1/notes?id=eq.${encodeURIComponent(id)}`,
@@ -82,7 +99,9 @@ async function main() {
     return;
   }
 
-  console.log("Usage: node scripts/moderate.mjs <list|approve <id>|delete <id>>");
+  console.log(
+    "Usage: node scripts/moderate.mjs <list|approve <id>|reject <id>|delete <id>>"
+  );
   process.exit(1);
 }
 
