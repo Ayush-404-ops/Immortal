@@ -16,6 +16,7 @@ import { projects } from "../data/projects";
 import { siteConfig } from "../data/site";
 import { useMotionPreference } from "../context/MotionContext";
 import { useTheme } from "../context/ThemeContext";
+import { goToSection } from "../lib/motion";
 
 interface CommandPaletteProps {
   open: boolean;
@@ -65,8 +66,7 @@ export default function CommandPalette({
 
   function jump(hash: string) {
     onOpenChange(false);
-    // Setting the hash fires hashchange, so the work cards open themselves.
-    window.location.hash = hash;
+    goToSection(hash);
   }
 
   async function copyEmail() {

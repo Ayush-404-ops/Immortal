@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "../data/site";
+import { getOriginFromElement, goToSection } from "../lib/motion";
 import Reveal from "./Reveal";
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -41,6 +42,10 @@ export default function Footer() {
             </p>
             <a
               href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                goToSection("contact", { origin: getOriginFromElement(e.currentTarget) });
+              }}
               className="group inline-flex items-baseline gap-3 font-display font-extrabold tracking-[-0.04em] leading-[0.9] text-paper hover:text-signal transition-colors"
               style={{ fontSize: "clamp(3rem, 9vw, 6.25rem)" }}
             >
@@ -52,7 +57,14 @@ export default function Footer() {
               />
             </a>
           </div>
-          <a href="#top" className="nb-btn nb-btn--ghost w-fit shrink-0">
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              goToSection("top", { origin: getOriginFromElement(e.currentTarget) });
+            }}
+            className="nb-btn nb-btn--ghost w-fit shrink-0"
+          >
             <ArrowUp size={13} aria-hidden="true" />
             <span>Back to top</span>
           </a>

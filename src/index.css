@@ -758,6 +758,7 @@ html[data-motion="reduced"] .confetti-piece {
 
 /* ---------------------------------------------------------------------------
  * Phase 4: View Transitions API & fallback animations for #work case studies
+ * + Navbar Teleport Portal Wipe & Vertical Slide-Fade
  * ------------------------------------------------------------------------- */
 @keyframes vtFadeIn {
   from {
@@ -771,22 +772,123 @@ html[data-motion="reduced"] .confetti-piece {
 }
 
 .project-view-enter {
-  animation: vtFadeIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: vtFadeIn 280ms var(--ease-out-expo) both;
 }
 
+/* Default root transition */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 240ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timing-function: var(--ease-out-expo);
 }
 
-html[data-motion="reduced"] .project-view-enter {
+/* Far jump: circular clip-path portal wipe expanding from clicked nav item */
+@keyframes portalReveal {
+  from {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 32px));
+  }
+  to {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 32px));
+  }
+}
+
+html[data-vt="portal"]::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+
+html[data-vt="portal"]::view-transition-new(root) {
+  z-index: 2;
+  animation: portalReveal 560ms var(--ease-out-expo) both;
+}
+
+/* Adjacent jump: quick vertical slide and fade */
+@keyframes slideOutY {
+  to {
+    opacity: 0.25;
+    transform: translateY(calc(var(--vt-dir, 1) * -28px));
+  }
+}
+
+@keyframes slideInY {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--vt-dir, 1) * 28px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+html[data-vt="slide"]::view-transition-old(root) {
+  animation: slideOutY 300ms var(--ease-out-expo) both;
+}
+
+html[data-vt="slide"]::view-transition-new(root) {
+  animation: slideInY 360ms var(--ease-out-expo) both;
+}
+
+/* Fallback fade when View Transitions API is unavailable */
+html[data-vt="fallback"] main {
+  opacity: 0.92;
+  transition: opacity 180ms var(--ease-out-expo);
+}
+
+/* Reduced motion brief opacity feedback */
+html[data-vt="reduced"] main {
+  opacity: 0.82;
+  transition: opacity 150ms ease;
+}
+
+/* Target section heading arrival pulse after goToSection */
+@keyframes headingArrive {
+  from {
+    opacity: 0.45;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+[data-arriving="true"] {
+  animation: headingArrive 420ms var(--ease-out-expo) both;
+}
+
+/* Sliding springy active nav pill indicator */
+.nav-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 999px;
+  border: 1px solid var(--color-edge);
+  background: var(--color-orange);
+  transform: translate3d(var(--pill-x, 0px), 0, 0);
+  width: var(--pill-w, 0px);
+  transition: transform 360ms var(--ease-spring), width 320ms var(--ease-out-expo);
+  pointer-events: none;
+  z-index: 0;
+}
+
+html[data-motion="reduced"] .project-view-enter,
+html[data-motion="reduced"] [data-arriving="true"] {
   animation: none !important;
 }
 
+html[data-motion="reduced"] .nav-indicator {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .project-view-enter {
+  .project-view-enter,
+  [data-arriving="true"] {
     animation: none !important;
+  }
+  .nav-indicator {
+    transition: none !important;
   }
   ::view-transition-old(*),
   ::view-transition-new(*) {

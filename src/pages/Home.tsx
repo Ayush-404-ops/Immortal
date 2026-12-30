@@ -21,6 +21,7 @@ import TicTacToeOverlay from "../components/TicTacToeOverlay";
 import LazySection from "../components/LazySection";
 import { GithubIcon, LinkedinIcon } from "../components/icons";
 import { siteConfig } from "../data/site";
+import { getOriginFromElement, goToSection } from "../lib/motion";
 
 const TicTacToe = lazy(() => import("../components/TicTacToe"));
 const NotesWall = lazy(() => import("../components/NotesWall"));
@@ -94,11 +95,25 @@ export default function Home() {
                 className="pop-in flex flex-wrap items-center gap-3.5 mt-9"
                 style={{ ["--d" as string]: "500ms" } as CSSProperties}
               >
-                <a href="#work" className="nb-btn">
+                <a
+                  href="#work"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goToSection("work", { origin: getOriginFromElement(e.currentTarget) });
+                  }}
+                  className="nb-btn"
+                >
                   <span>See work</span>
                   <ArrowDown size={14} aria-hidden="true" className="bounce-y" />
                 </a>
-                <a href="#notes" className="nb-btn nb-btn--ghost">
+                <a
+                  href="#notes"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goToSection("notes", { origin: getOriginFromElement(e.currentTarget) });
+                  }}
+                  className="nb-btn nb-btn--ghost"
+                >
                   <MessageSquare size={13} aria-hidden="true" />
                   <span>Leave a note</span>
                 </a>
@@ -124,6 +139,10 @@ export default function Home() {
           {/* Precise scroll cue */}
           <a
             href="#work"
+            onClick={(e) => {
+              e.preventDefault();
+              goToSection("work", { origin: getOriginFromElement(e.currentTarget) });
+            }}
             aria-label="Scroll to selected work"
             className="hidden sm:inline-flex items-center gap-3 mt-12 font-mono text-[10px] uppercase tracking-[0.24em] text-paper-dim hover:text-signal transition-colors"
           >

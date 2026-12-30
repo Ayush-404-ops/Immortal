@@ -3,6 +3,11 @@ import { Command as CommandIcon, Menu, Moon, Pause, Sparkles, Sun, X } from "luc
 import { useMotionPreference } from "../context/MotionContext";
 import { useTheme } from "../context/ThemeContext";
 import { siteConfig } from "../data/site";
+import {
+  ACTIVE_SECTION_EVENT,
+  getOriginFromElement,
+  goToSection,
+} from "../lib/motion";
 import CommandPalette from "./CommandPalette";
 import PalettePicker from "./PalettePicker";
 
@@ -23,10 +28,49 @@ export default function Header() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const paletteBtnRef = useRef<HTMLButtonElement>(null);
+  const mobileBtnRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const lockSpyUntilRef = useRef<number>(0);
 
   const restorePaletteFocus = useCallback(() => {
     paletteBtnRef.current?.focus();
   }, []);
+
+  // Sync active nav pill with explicit goToSection jumps (prevents lazy-load scroll-spy flicker)
+  useEffect(() => {
+    function onActiveSection(e: Event) {
+      const next = (e as CustomEvent<string>).detail;
+      if (next) {
+        lockSpyUntilRef.current = Date.now() + 900;
+        setActiveId(next === "top" ? "work" : next);
+      }
+    }
+    window.addEventListener(ACTIVE_SECTION_EVENT, onActiveSection);
+    return () => window.removeEventListener(ACTIVE_SECTION_EVENT, onActiveSection);
+  }, []);
+
+  // Sliding springy indicator measurement (CSS variables only — no React re-render loops)
+  useEffect(() => {
+    const nav = navRef.current;
+    const indicator = indicatorRef.current;
+    const activeLink = linkRefs.current[activeId];
+    if (!nav || !indicator || !activeLink) return;
+
+    function position() {
+      if (!nav || !indicator || !activeLink) return;
+      const navRect = nav.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (navRect.width === 0 || linkRect.width === 0) return;
+      indicator.style.setProperty("--pill-x", `${(linkRect.left - navRect.left).toFixed(1)}px`);
+      indicator.style.setProperty("--pill-w", `${linkRect.width.toFixed(1)}px`);
+    }
+
+    position();
+    window.addEventListener("resize", position);
+    return () => window.removeEventListener("resize", position);
+  }, [activeId]);
 
   // Scroll-spy
   useEffect(() => {
@@ -35,6 +79,7 @@ export default function Header() {
     const observedIds = ["top", ...SECTION_LINKS.map((s) => s.id)];
     const observer = new IntersectionObserver(
       (entries) => {
+        if (Date.now() < lockSpyUntilRef.current) return;
         for (const entry of entries) {
           if (entry.isIntersecting) {
             setActiveId(entry.target.id === "top" ? "work" : entry.target.id);
@@ -96,7 +141,11 @@ export default function Header() {
       <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
         <a
           href="#top"
-          onClick={() => setMobileOpen(false)}
+          onClick={(e) => {
+            e.preventDefault();
+            setMobileOpen(false);
+            goToSection("top", { origin: getOriginFromElement(e.currentTarget) });
+          }}
           className="group flex items-center gap-2.5 font-display text-base font-extrabold text-paper tracking-tight shrink-0"
         >
           <span
@@ -109,19 +158,36 @@ export default function Header() {
           <span>{siteConfig.name}</span>
         </a>
 
-        {/* Desktop anchor navigation */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
+        {/* Desktop anchor navigation with sliding springy active pill */}
+        <nav
+          ref={navRef}
+          aria-label="Primary"
+          className="relative hidden md:flex items-center gap-1"
+        >
+          <span ref={indicatorRef} aria-hidden="true" className="nav-indicator" />
           {SECTION_LINKS.map((item) => {
             const active = activeId === item.id;
             return (
               <a
                 key={item.id}
+                ref={(el) => {
+                  linkRefs.current[item.id] = el;
+                }}
                 href={`#${item.id}`}
                 aria-current={active ? "location" : undefined}
-                className={`rounded-full border-2 px-3 py-1 text-xs font-mono font-semibold uppercase tracking-wider transition-all ${
+                onClick={(e) => {
+                  e.preventDefault();
+                  lockSpyUntilRef.current = Date.now() + 900;
+                  goToSection(item.id, {
+                    origin: getOriginFromElement(e.currentTarget),
+                    onNavigate: (nextId) =>
+                      setActiveId(nextId === "top" ? "work" : nextId),
+                  });
+                }}
+                className={`relative z-10 rounded-full px-3 py-1 text-xs font-mono font-semibold uppercase tracking-wider transition-colors ${
                   active
-                    ? "border-edge bg-orange text-cocoa"
-                    : "border-transparent text-paper-dim hover:text-paper hover:border-line-strong"
+                    ? "text-cocoa"
+                    : "text-paper-dim hover:text-paper"
                 }`}
               >
                 {item.label}
@@ -179,6 +245,7 @@ export default function Header() {
           </button>
 
           <button
+            ref={mobileBtnRef}
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
@@ -209,7 +276,19 @@ export default function Header() {
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  onClick={() => setMobileOpen(false)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    const origin = getOriginFromElement(mobileBtnRef.current);
+                    setMobileOpen(false);
+                    lockSpyUntilRef.current = Date.now() + 900;
+                    window.setTimeout(() => {
+                      goToSection(item.id, {
+                        origin,
+                        onNavigate: (nextId) =>
+                          setActiveId(nextId === "top" ? "work" : nextId),
+                      });
+                    }, 120);
+                  }}
                   aria-current={active ? "location" : undefined}
                   className={`px-3 py-2.5 rounded-xl border-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
                     active
