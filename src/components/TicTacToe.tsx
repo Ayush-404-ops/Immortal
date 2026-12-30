@@ -189,7 +189,7 @@ function getLineCoords(line: number[]): { x1: number; y1: number; x2: number; y2
 
   return (
     <div
-      className="relative nb-card p-5 sm:p-7 w-full max-w-xl mx-auto overflow-hidden"
+      className="relative nb-card play-cabinet-enter p-5 sm:p-7 w-full max-w-xl mx-auto overflow-hidden"
       style={{ ["--accent" as string]: "var(--color-sky)" }}
     >
       <WinConfetti active={winResult !== null} />

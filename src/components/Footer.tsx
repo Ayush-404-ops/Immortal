@@ -46,7 +46,7 @@ export default function Footer() {
                 e.preventDefault();
                 goToSection("contact", { origin: getOriginFromElement(e.currentTarget) });
               }}
-              className="group inline-flex items-baseline gap-3 font-display font-extrabold tracking-[-0.04em] leading-[0.9] text-paper hover:text-signal transition-colors"
+              className="footer-letstalk group inline-flex items-baseline gap-3 font-display font-extrabold tracking-[-0.04em] leading-[0.9] text-paper hover:text-signal transition-colors"
               style={{ fontSize: "clamp(3rem, 9vw, 6.25rem)" }}
             >
               <span>Let&apos;s talk</span>
@@ -65,7 +65,29 @@ export default function Footer() {
             }}
             className="nb-btn nb-btn--ghost w-fit shrink-0"
           >
-            <ArrowUp size={13} aria-hidden="true" />
+            <span className="relative grid h-5 w-5 place-items-center" aria-hidden="true">
+              <svg viewBox="0 0 36 36" className="absolute inset-0 w-full h-full -rotate-90">
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15.5"
+                  fill="none"
+                  stroke="var(--color-line-strong)"
+                  strokeWidth="2"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15.5"
+                  fill="none"
+                  stroke="var(--color-orange)"
+                  strokeWidth="2.5"
+                  pathLength={100}
+                  className="back-to-top-ring"
+                />
+              </svg>
+              <ArrowUp size={11} />
+            </span>
             <span>Back to top</span>
           </a>
         </Reveal>

@@ -1,20 +1,47 @@
+import { useEffect, useRef, useState } from "react";
 import { useMotionPreference } from "../context/MotionContext";
 
 const METRICS = [
-  { label: "SYSTEMS", value: "04 Shipped" },
   { label: "FOCUS", value: "Auth · ML · Automation" },
   { label: "STATUS", value: "Open for 2027" },
 ] as const;
 
 /**
  * Architectural signal-bus divider between the hero and selected work.
- * Replaces the overlapping ticker ribbons with a clean animated circuit trace.
+ * Counts up "04 Shipped" once when entering view (static "04" in SSR/reduced motion).
  */
 export default function SystemPulseDivider() {
   const { reducedMotion } = useMotionPreference();
+  const ref = useRef<HTMLDivElement>(null);
+  const [shippedCount, setShippedCount] = useState(4);
+  const animatedRef = useRef(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion || animatedRef.current) return;
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting) || animatedRef.current) return;
+        animatedRef.current = true;
+        io.disconnect();
+        let step = 1;
+        const timer = window.setInterval(() => {
+          setShippedCount(step);
+          if (step >= 4) window.clearInterval(timer);
+          step += 1;
+        }, 70);
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reducedMotion]);
 
   return (
     <div
+      ref={ref}
       aria-hidden="true"
       className="relative border-y border-line bg-ink-raised/55 backdrop-blur-[2px] overflow-hidden"
     >
@@ -63,6 +90,12 @@ export default function SystemPulseDivider() {
 
         {/* Right: Clean telemetry readouts */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px]">
+          <div className="flex items-center gap-2">
+            <span className="text-paper-dim tracking-wider">SYSTEMS</span>
+            <span className="rounded-md border border-line bg-ink px-2 py-0.5 text-paper font-semibold tabular-nums">
+              {String(shippedCount).padStart(2, "0")} Shipped
+            </span>
+          </div>
           {METRICS.map((m) => (
             <div key={m.label} className="flex items-center gap-2">
               <span className="text-paper-dim tracking-wider">{m.label}</span>

@@ -15,7 +15,9 @@ import CursorRevealHeading from "../components/CursorRevealHeading";
 import HeroComposition from "../components/HeroComposition";
 import Reveal from "../components/Reveal";
 import RotatingWord from "../components/RotatingWord";
+import ScrubbedQuote from "../components/ScrubbedQuote";
 import SectionHeading from "../components/SectionHeading";
+import SectionSeam from "../components/SectionSeam";
 import SystemPulseDivider from "../components/SystemPulseDivider";
 import TicTacToeOverlay from "../components/TicTacToeOverlay";
 import LazySection from "../components/LazySection";
@@ -68,12 +70,12 @@ export default function Home() {
                 {siteConfig.availability}
               </p>
 
-              <div className="pop-in" style={{ ["--d" as string]: "120ms" } as CSSProperties}>
+              <div className="pop-in hero-scroll-name" style={{ ["--d" as string]: "120ms" } as CSSProperties}>
                 <CursorRevealHeading />
               </div>
 
               <h1
-                className="pop-in font-display text-2xl sm:text-3xl font-bold tracking-tight text-paper leading-[1.2] max-w-2xl mt-7"
+                className="pop-in hero-scroll-thesis font-display text-2xl sm:text-3xl font-bold tracking-tight text-paper leading-[1.2] max-w-2xl mt-7"
                 style={{ ["--d" as string]: "260ms" } as CSSProperties}
               >
                 {siteConfig.thesis}
@@ -131,7 +133,7 @@ export default function Home() {
             </div>
 
             {/* Right-side pointer-reactive geometric composition (decorative) */}
-            <div className="col-span-4 md:col-span-4 flex justify-center">
+            <div className="col-span-4 md:col-span-4 flex justify-center hero-scroll-art">
               <HeroComposition />
             </div>
           </div>
@@ -174,6 +176,8 @@ export default function Home() {
         </div>
       </section>
 
+      <SectionSeam />
+
       {/* 3. How I think (#about) */}
       <section
         id="about"
@@ -194,9 +198,10 @@ export default function Home() {
               className="col-span-4 md:col-span-7 flex flex-col gap-6"
               from="left"
             >
-              <blockquote className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] leading-[1.22] text-paper border-l-2 border-orange pl-5 sm:pl-6">
-                I gravitate toward the parts of a system nobody notices until they break — a permission layer that denies the wrong request, an inference pipeline scoring in real time, a bot reviewing a PR before a human gets to it.
-              </blockquote>
+              <ScrubbedQuote
+                text="I gravitate toward the parts of a system nobody notices until they break — a permission layer that denies the wrong request, an inference pipeline scoring in real time, a bot reviewing a PR before a human gets to it."
+                className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] leading-[1.22] text-paper border-l-2 border-orange pl-5 sm:pl-6"
+              />
               <div className="space-y-4 text-sm sm:text-base leading-relaxed text-paper-dim pl-5 sm:pl-6 max-w-prose">
                 <p>
                   Most of what I build starts as a way to prove I understand a
@@ -269,6 +274,8 @@ export default function Home() {
         </div>
       </section>
 
+      <SectionSeam />
+
       {/* 5. Take a break (#play) */}
       <section
         id="play"
@@ -292,6 +299,8 @@ export default function Home() {
           </Reveal>
         </div>
       </section>
+
+      <SectionSeam />
 
       {/* 6. Notes (#notes) */}
       <section

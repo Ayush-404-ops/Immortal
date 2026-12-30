@@ -897,6 +897,183 @@ html[data-motion="reduced"] .nav-indicator {
 }
 
 /* ---------------------------------------------------------------------------
+ * Phase 3 & 4: Native CSS Scroll-Driven Animations (@supports gated)
+ * Firefox requires non-zero animation-duration and animation-timeline AFTER animation.
+ * ------------------------------------------------------------------------- */
+@supports (animation-timeline: scroll()) {
+  @keyframes heroParallaxName {
+    from {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+    to {
+      transform: translate3d(0, -36px, 0);
+      opacity: 0.45;
+    }
+  }
+
+  @keyframes heroParallaxThesis {
+    from {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+    to {
+      transform: translate3d(0, -20px, 0);
+      opacity: 0.6;
+    }
+  }
+
+  @keyframes heroParallaxArt {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: translate3d(0, -52px, 0) scale(0.94);
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes workRowFocus {
+    0% {
+      opacity: 0.72;
+      transform: translate3d(0, 10px, 0);
+    }
+    45%,
+    55% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      opacity: 0.82;
+      transform: translate3d(0, -4px, 0);
+    }
+  }
+
+  @keyframes playCabinetEnter {
+    from {
+      transform: scale(0.93) rotate(-1.5deg);
+      opacity: 0.75;
+    }
+    to {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+  }
+
+  @keyframes footerGrow {
+    from {
+      transform: scale(0.94);
+      opacity: 0.7;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes seamDraw {
+    from {
+      stroke-dashoffset: 1240;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes ringProgress {
+    from {
+      stroke-dashoffset: 100;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .hero-scroll-name {
+    animation: heroParallaxName 1ms linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 90%;
+  }
+
+  .hero-scroll-thesis {
+    animation: heroParallaxThesis 1ms linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 85%;
+  }
+
+  .hero-scroll-art {
+    animation: heroParallaxArt 1ms linear both;
+    animation-timeline: view();
+    animation-range: exit 0% exit 95%;
+  }
+
+  .work-row-focus {
+    animation: workRowFocus 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 10% exit 90%;
+  }
+
+  .play-cabinet-enter {
+    animation: playCabinetEnter 1ms var(--ease-out-expo) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 42%;
+  }
+
+  .footer-letstalk {
+    transform-origin: left bottom;
+    animation: footerGrow 1ms var(--ease-out-expo) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 45%;
+  }
+
+  .seam-draw {
+    stroke-dasharray: 1240;
+    stroke-dashoffset: 1240;
+    animation: seamDraw 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 45%;
+  }
+
+  .back-to-top-ring {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: ringProgress 1ms linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+html[data-motion="reduced"] .hero-scroll-name,
+html[data-motion="reduced"] .hero-scroll-thesis,
+html[data-motion="reduced"] .hero-scroll-art,
+html[data-motion="reduced"] .work-row-focus,
+html[data-motion="reduced"] .play-cabinet-enter,
+html[data-motion="reduced"] .footer-letstalk,
+html[data-motion="reduced"] .seam-draw,
+html[data-motion="reduced"] .back-to-top-ring {
+  animation: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  stroke-dashoffset: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scroll-name,
+  .hero-scroll-thesis,
+  .hero-scroll-art,
+  .work-row-focus,
+  .play-cabinet-enter,
+  .footer-letstalk,
+  .seam-draw,
+  .back-to-top-ring {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
  * Motion policy: honor the manual "Motion off" toggle AND the OS setting.
  * Everything above degrades to a static, fully readable page.
  * ------------------------------------------------------------------------- */
