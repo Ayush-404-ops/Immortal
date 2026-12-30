@@ -1,7 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { GithubIcon } from "./icons";
 import { projects } from "../data/projects";
+import Reveal from "./Reveal";
+
+const ACCENTS = [
+  "var(--color-orange)",
+  "var(--color-butter)",
+  "var(--color-mint)",
+  "var(--color-sky)",
+  "var(--color-pink)",
+] as const;
+
+function Label({ children, accent }: { children: React.ReactNode; accent: string }) {
+  return (
+    <p
+      className="nb-pill mb-2"
+      style={{ ["--pill-bg" as string]: accent } as CSSProperties}
+    >
+      {children}
+    </p>
+  );
+}
 
 function getInitialOpenSlug(): string | null {
   if (typeof window === "undefined") return null;
@@ -53,19 +73,24 @@ export default function WorkAccordion() {
   }
 
   return (
-    <div className="border-t border-line">
+    <div className="flex flex-col gap-7">
       {projects.map((project, idx) => {
         const isOpen = openSlug === project.slug;
         const panelId = `work-panel-${project.slug}`;
         const triggerId = `work-trigger-${project.slug}`;
         const keyDecision = project.decisions?.[0];
         const firstResult = project.results?.[0];
+        const accent = ACCENTS[idx % ACCENTS.length];
 
         return (
-          <article
+          <Reveal
             key={project.slug}
+            as="article"
             id={`work-${project.slug}`}
-            className="scroll-section border-b border-line transition-colors"
+            delay={idx * 60}
+            rotate={idx % 2 === 0 ? -1.5 : 1.5}
+            className="scroll-section nb-card nb-card--lift overflow-hidden"
+            style={{ ["--accent" as string]: accent } as CSSProperties}
           >
             <h3>
               <button
@@ -74,44 +99,53 @@ export default function WorkAccordion() {
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggleRow(project.slug)}
-                className="w-full py-6 sm:py-7 text-left group cursor-pointer flex items-start justify-between gap-4 hover:bg-ink-raised/50 px-2 -mx-2 rounded-xs transition-colors"
+                className="w-full p-5 sm:p-7 text-left group cursor-pointer flex items-start justify-between gap-4"
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <span className="font-mono text-xs text-signal tabular-nums shrink-0">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    <span className="font-display text-xl sm:text-2xl font-medium tracking-tight text-paper group-hover:text-signal transition-colors">
+                <span
+                  aria-hidden="true"
+                  className="section-badge shrink-0 group-hover:rotate-12"
+                  style={{ ["--c" as string]: accent } as CSSProperties}
+                >
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
+
+                <span className="min-w-0 flex-1 block">
+                  <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <span className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-paper">
                       {project.name}
                     </span>
                     <span className="font-mono text-[11px] text-paper-dim">
                       {project.role} · {project.year}
                     </span>
-                  </div>
+                  </span>
 
-                  <p className="text-sm sm:text-base text-paper-dim mt-2 max-w-2xl leading-relaxed">
+                  <span className="block text-sm sm:text-base text-paper-dim mt-2 max-w-2xl leading-relaxed">
                     {project.outcome}
-                  </p>
+                  </span>
 
-                  <div className="flex flex-wrap gap-1.5 mt-3">
+                  <span className="flex flex-wrap gap-2 mt-4">
                     {project.stack.map((tech) => (
                       <span
                         key={tech}
-                        className="font-mono text-[11px] text-paper-dim px-2 py-0.5 rounded-xs border border-line bg-ink-raised"
+                        className="font-mono text-[11px] text-paper px-2.5 py-1 rounded-lg border-2 border-edge bg-ink transition-transform group-hover:-translate-y-0.5"
                       >
                         {tech}
                       </span>
                     ))}
-                  </div>
-                </div>
+                  </span>
+                </span>
 
-                <ChevronDown
-                  size={18}
+                <span
                   aria-hidden="true"
-                  className={`shrink-0 mt-1.5 text-paper-dim group-hover:text-signal transition-transform duration-200 ${
-                    isOpen ? "rotate-180 text-signal" : ""
-                  }`}
-                />
+                  className="shrink-0 grid h-10 w-10 place-items-center rounded-full border-2 border-edge text-cocoa transition-transform duration-300"
+                  style={{
+                    background: accent,
+                    transform: isOpen ? "rotate(180deg)" : "none",
+                    transitionTimingFunction: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+                  }}
+                >
+                  <ChevronDown size={18} />
+                </span>
               </button>
             </h3>
 
@@ -123,42 +157,32 @@ export default function WorkAccordion() {
               data-open={isOpen}
             >
               <div>
-                <div className="pb-7 pt-2 pl-0 sm:pl-8 grid gap-5 text-sm leading-relaxed">
+                <div className="border-t-2 border-dashed border-line-strong mx-5 sm:mx-7 pb-7 pt-6 grid gap-6 text-sm leading-relaxed">
                   {project.problem && (
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-signal mb-1">
-                        Problem
-                      </p>
-                      <p className="text-paper-dim max-w-2xl">
-                        {project.problem}
-                      </p>
+                      <Label accent={accent}>Problem</Label>
+                      <p className="text-paper-dim max-w-2xl">{project.problem}</p>
                     </div>
                   )}
 
                   {keyDecision && (
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-signal mb-1">
-                        Key decision
-                      </p>
-                      <p className="text-paper font-medium">
+                      <Label accent={accent}>Key decision</Label>
+                      <p className="text-paper font-semibold">
                         {keyDecision.choice}{" "}
                         <span className="text-paper-dim font-normal">
                           (over {keyDecision.over})
                         </span>
                       </p>
-                      <p className="text-paper-dim mt-1 max-w-2xl">
-                        {keyDecision.because}
-                      </p>
+                      <p className="text-paper-dim mt-1 max-w-2xl">{keyDecision.because}</p>
                     </div>
                   )}
 
                   {firstResult ? (
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-signal mb-1">
-                        Result
-                      </p>
+                      <Label accent={accent}>Result</Label>
                       <p className="text-paper">
-                        <span className="font-display font-medium text-signal">
+                        <span className="font-display font-bold text-signal">
                           {firstResult.value}
                         </span>{" "}
                         — {firstResult.label} ({firstResult.how})
@@ -167,12 +191,8 @@ export default function WorkAccordion() {
                   ) : (
                     project.incident && (
                       <div>
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-signal mb-1">
-                          Result &amp; fix
-                        </p>
-                        <p className="text-paper-dim max-w-2xl">
-                          {project.incident.fix}
-                        </p>
+                        <Label accent={accent}>Result &amp; fix</Label>
+                        <p className="text-paper-dim max-w-2xl">{project.incident.fix}</p>
                       </div>
                     )
                   )}
@@ -184,7 +204,7 @@ export default function WorkAccordion() {
                           href={project.links.live}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 font-mono text-xs text-signal hover:underline"
+                          className="nb-btn"
                         >
                           <span>Live site</span>
                           <ArrowUpRight size={13} aria-hidden="true" />
@@ -195,7 +215,7 @@ export default function WorkAccordion() {
                           href={project.links.repo}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 font-mono text-xs text-paper hover:text-signal transition-colors"
+                          className="nb-btn nb-btn--ghost"
                         >
                           <GithubIcon size={13} />
                           <span>Repository</span>
@@ -207,7 +227,7 @@ export default function WorkAccordion() {
                 </div>
               </div>
             </div>
-          </article>
+          </Reveal>
         );
       })}
     </div>

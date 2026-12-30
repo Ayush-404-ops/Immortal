@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useMotionPreference } from "../context/MotionContext";
 import { publishCursor } from "../lib/cursorBus";
+import { readRgbVar } from "../lib/palette";
 
 /**
  * Ambient fluid cursor trail — runs strictly on fine pointers when motion is enabled.
@@ -62,7 +63,17 @@ export default function LiquidCursor() {
       color: string;
     };
     const particles: Particle[] = [];
-    const sparkColors = ["#ff7a29", "#ffd23f", "#4ea8ff", "#ff4ecb"];
+    let sparkColors: string[] = [];
+    let glow = ["255, 122, 41", "255, 216, 107", "142, 197, 255"];
+    function refreshColors() {
+      const v = [1, 2, 3, 4, 5].map((n) => readRgbVar(`--shape-${n}`, "255, 122, 41"));
+      sparkColors = v.map((c) => `rgb(${c})`);
+      glow = [v[0], v[1], v[3]];
+    }
+    refreshColors();
+    const onPaletteChange = () => window.setTimeout(refreshColors, 60);
+    window.addEventListener("immortal-palette-change", onPaletteChange);
+    window.addEventListener("immortal-theme-change", onPaletteChange);
     let lastSpark = 0;
     let lastMoveTime = 0;
 
@@ -132,9 +143,9 @@ export default function LiquidCursor() {
         chain[0].y,
         210
       );
-      grad.addColorStop(0, "rgba(255, 122, 41, 0.26)");
-      grad.addColorStop(0.45, "rgba(78, 90, 200, 0.35)");
-      grad.addColorStop(1, "rgba(20, 15, 60, 0)");
+      grad.addColorStop(0, `rgba(${glow[0]}, 0.32)`);
+      grad.addColorStop(0.45, `rgba(${glow[1]}, 0.28)`);
+      grad.addColorStop(1, `rgba(${glow[2]}, 0)`);
       ctx.fillStyle = grad;
       ctx.filter = "blur(6px)";
       ctx.fill();
@@ -162,7 +173,7 @@ export default function LiquidCursor() {
           continue;
         }
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
         ctx.fillStyle = p.color;
         ctx.globalAlpha = p.life;
         ctx.fill();
@@ -193,6 +204,8 @@ export default function LiquidCursor() {
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", handleVisibilityChange);
     return () => {
+      window.removeEventListener("immortal-palette-change", onPaletteChange);
+      window.removeEventListener("immortal-theme-change", onPaletteChange);
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", handleVisibilityChange);

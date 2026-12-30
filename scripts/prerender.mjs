@@ -43,13 +43,13 @@ function generateOgSvg(title, subtitle) {
   const safeSub = escapeHtml(subtitle.slice(0, 120));
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
-  <rect width="1200" height="630" fill="#050505"/>
-  <rect x="36" y="36" width="1128" height="558" stroke="#EDEDED" stroke-opacity="0.14" stroke-width="1.5"/>
+  <rect width="1200" height="630" fill="#090c12"/>
+  <rect x="36" y="36" width="1128" height="558" stroke="#F8FAFC" stroke-opacity="0.6" stroke-width="4"/>
   <rect x="72" y="80" width="14" height="14" fill="#FF7A29"/>
-  <text x="102" y="93" fill="#9A9A9A" font-family="monospace" font-size="20" letter-spacing="2">PORTFOLIO</text>
-  <text x="72" y="275" fill="#EDEDED" font-family="sans-serif" font-size="52" font-weight="600">${safeTitle}</text>
-  <text x="72" y="345" fill="#9A9A9A" font-family="sans-serif" font-size="26">${safeSub}</text>
-  <line x1="72" y1="490" x2="1128" y2="490" stroke="#EDEDED" stroke-opacity="0.12" stroke-width="1"/>
+  <text x="102" y="93" fill="#A9B6C8" font-family="monospace" font-size="20" letter-spacing="2">PORTFOLIO</text>
+  <text x="72" y="275" fill="#F8FAFC" font-family="sans-serif" font-size="52" font-weight="600">${safeTitle}</text>
+  <text x="72" y="345" fill="#A9B6C8" font-family="sans-serif" font-size="26">${safeSub}</text>
+  <line x1="72" y1="490" x2="1128" y2="490" stroke="#F8FAFC" stroke-opacity="0.3" stroke-width="1"/>
   <text x="72" y="538" fill="#FF7A29" font-family="monospace" font-size="22">AYUSH PATEL · SYSTEMS &amp; FULL-STACK</text>
 </svg>`;
 }

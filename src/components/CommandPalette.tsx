@@ -1,21 +1,18 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Command } from "cmdk";
-import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   Copy,
   FileText,
   FolderGit2,
-  Home,
-  Info,
+  Gamepad2,
+  Hash,
+  MessageSquare,
   Moon,
-  Printer,
   Sparkles,
   Sun,
-  User,
 } from "lucide-react";
 import { projects } from "../data/projects";
-import { notes } from "../data/notes";
 import { siteConfig } from "../data/site";
 import { useMotionPreference } from "../context/MotionContext";
 import { useTheme } from "../context/ThemeContext";
@@ -26,12 +23,25 @@ interface CommandPaletteProps {
   onRestoreFocus: () => void;
 }
 
+const SECTIONS = [
+  { id: "top", label: "Top" },
+  { id: "work", label: "Selected work" },
+  { id: "about", label: "How I think" },
+  { id: "stack", label: "Stack" },
+  { id: "play", label: "Play tic-tac-toe", icon: "game" },
+  { id: "notes", label: "Visitor wall", icon: "note" },
+  { id: "contact", label: "Contact" },
+] as const;
+
+const GROUP_CLASS =
+  "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-paper-dim";
+
+/** One-page quick jump: sections, project cards and a few actions. Ctrl/Cmd+K, Esc closes. */
 export default function CommandPalette({
   open,
   onOpenChange,
   onRestoreFocus,
 }: CommandPaletteProps) {
-  const navigate = useNavigate();
   const { reducedMotion, toggleMotion } = useMotionPreference();
   const { theme, toggleTheme } = useTheme();
 
@@ -53,9 +63,10 @@ export default function CommandPalette({
     requestAnimationFrame(() => onRestoreFocus());
   }
 
-  function go(path: string) {
+  function jump(hash: string) {
     onOpenChange(false);
-    navigate(path);
+    // Setting the hash fires hashchange, so the work cards open themselves.
+    window.location.hash = hash;
   }
 
   async function copyEmail() {
@@ -72,26 +83,27 @@ export default function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] px-4 bg-black/70 backdrop-blur-xs animate-rise"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) closeAndRestore();
       }}
     >
       <Command
-        label="Portfolio quick navigation"
-        aria-label="Command palette"
-        className="w-full max-w-xl rounded-sm border border-line-strong bg-ink-raised text-paper shadow-2xl overflow-hidden"
+        label="Quick jump"
+        aria-label="Quick jump menu"
+        className="animate-pop nb-card w-full max-w-xl overflow-hidden text-paper"
+        style={{ ["--accent" as string]: "var(--color-orange)" }}
       >
-        <div className="flex items-center border-b border-line px-4">
+        <div className="flex items-center gap-2 border-b-2 border-edge px-4">
           <Command.Input
             autoFocus
-            placeholder="Jump to a case study, note, page, or action..."
-            className="w-full bg-transparent py-3.5 text-sm text-paper placeholder:text-paper-dim focus:outline-none"
+            placeholder="Jump to a section, project, or action…"
+            className="w-full bg-transparent py-4 text-sm text-paper placeholder:text-paper-dim focus:outline-none"
           />
           <button
             type="button"
             onClick={closeAndRestore}
-            className="font-mono text-[10px] text-paper-dim hover:text-paper px-1.5 py-0.5 border border-line rounded-xs shrink-0 cursor-pointer"
+            className="font-mono text-[10px] font-semibold text-paper px-2 py-1 border-2 border-edge rounded-md shrink-0 cursor-pointer hover:bg-signal-subtle"
           >
             ESC
           </button>
@@ -99,35 +111,34 @@ export default function CommandPalette({
 
         <Command.List className="max-h-[55vh] overflow-y-auto p-2">
           <Command.Empty className="py-8 text-center font-mono text-xs text-paper-dim">
-            No matching routes or actions.
+            Nothing matches.
           </Command.Empty>
 
-          <Command.Group
-            heading="Pages"
-            className="[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-paper-dim"
-          >
-            <PaletteItem onSelect={() => go("/")} icon={<Home size={14} />}>
-              Home — Selected Systems
-            </PaletteItem>
-            <PaletteItem onSelect={() => go("/notes")} icon={<FileText size={14} />}>
-              Technical Notes
-            </PaletteItem>
-            <PaletteItem onSelect={() => go("/info")} icon={<Info size={14} />}>
-              Info &amp; Engineering Process
-            </PaletteItem>
-            <PaletteItem onSelect={() => go("/resume")} icon={<User size={14} />}>
-              Résumé
-            </PaletteItem>
+          <Command.Group heading="Sections" className={GROUP_CLASS}>
+            {SECTIONS.map((s) => (
+              <PaletteItem
+                key={s.id}
+                onSelect={() => jump(s.id)}
+                icon={
+                  "icon" in s && s.icon === "game" ? (
+                    <Gamepad2 size={14} />
+                  ) : "icon" in s && s.icon === "note" ? (
+                    <MessageSquare size={14} />
+                  ) : (
+                    <Hash size={14} />
+                  )
+                }
+              >
+                {s.label}
+              </PaletteItem>
+            ))}
           </Command.Group>
 
-          <Command.Group
-            heading="System Dossiers"
-            className="mt-2 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-paper-dim"
-          >
+          <Command.Group heading="Projects" className={`mt-2 ${GROUP_CLASS}`}>
             {projects.map((project) => (
               <PaletteItem
                 key={project.slug}
-                onSelect={() => go(`/work/${project.slug}`)}
+                onSelect={() => jump(`work-${project.slug}`)}
                 icon={<FolderGit2 size={14} />}
                 hint={project.category}
               >
@@ -136,26 +147,7 @@ export default function CommandPalette({
             ))}
           </Command.Group>
 
-          <Command.Group
-            heading="Technical Notes"
-            className="mt-2 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-paper-dim"
-          >
-            {notes.map((note) => (
-              <PaletteItem
-                key={note.slug}
-                onSelect={() => go(`/notes/${note.slug}`)}
-                icon={<FileText size={14} />}
-                hint={note.readingTime}
-              >
-                {note.title}
-              </PaletteItem>
-            ))}
-          </Command.Group>
-
-          <Command.Group
-            heading="Actions"
-            className="mt-2 [&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:font-mono [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-paper-dim"
-          >
+          <Command.Group heading="Actions" className={`mt-2 ${GROUP_CLASS}`}>
             {siteConfig.email && (
               <PaletteItem onSelect={copyEmail} icon={<Copy size={14} />} hint={siteConfig.email}>
                 Copy email address
@@ -182,22 +174,18 @@ export default function CommandPalette({
                 Open LinkedIn profile
               </PaletteItem>
             )}
-            <PaletteItem
-              onSelect={() => {
-                go("/resume");
-                setTimeout(() => window.print(), 150);
-              }}
-              icon={<Printer size={14} />}
-            >
-              Open &amp; print résumé
-            </PaletteItem>
+            {siteConfig.hasResumePdf && (
+              <PaletteItem onSelect={() => jump("contact")} icon={<FileText size={14} />}>
+                Résumé (in Contact)
+              </PaletteItem>
+            )}
             <PaletteItem
               onSelect={() => {
                 toggleTheme();
                 closeAndRestore();
               }}
               icon={theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
-              hint={theme === "dark" ? "Currently Dark" : "Currently Light"}
+              hint={theme === "dark" ? "Currently dark" : "Currently light"}
             >
               Switch to {theme === "dark" ? "light" : "dark"} mode
             </PaletteItem>
@@ -207,7 +195,7 @@ export default function CommandPalette({
                 closeAndRestore();
               }}
               icon={<Sparkles size={14} />}
-              hint={reducedMotion ? "Currently Off" : "Currently On"}
+              hint={reducedMotion ? "Currently off" : "Currently on"}
             >
               Toggle motion effects
             </PaletteItem>
@@ -224,25 +212,21 @@ function PaletteItem({
   hint,
   onSelect,
 }: {
-  children: React.ReactNode;
-  icon: React.ReactNode;
+  children: ReactNode;
+  icon: ReactNode;
   hint?: string;
   onSelect: () => void;
 }) {
   return (
     <Command.Item
       onSelect={onSelect}
-      className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-sm text-sm text-paper cursor-pointer aria-selected:bg-ink-surface aria-selected:text-signal transition-colors"
+      className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-paper cursor-pointer aria-selected:bg-orange aria-selected:text-cocoa transition-colors"
     >
       <span className="flex items-center gap-2.5 min-w-0">
-        <span className="text-paper-dim shrink-0">{icon}</span>
+        <span className="shrink-0">{icon}</span>
         <span className="truncate">{children}</span>
       </span>
-      {hint && (
-        <span className="font-mono text-[10px] text-paper-dim shrink-0">
-          {hint}
-        </span>
-      )}
+      {hint && <span className="font-mono text-[10px] shrink-0 opacity-80">{hint}</span>}
     </Command.Item>
   );
 }

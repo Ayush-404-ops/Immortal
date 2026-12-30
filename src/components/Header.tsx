@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
-import { Menu, Moon, Pause, Sparkles, Sun, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Command as CommandIcon, Menu, Moon, Pause, Sparkles, Sun, X } from "lucide-react";
 import { useMotionPreference } from "../context/MotionContext";
 import { useTheme } from "../context/ThemeContext";
 import { siteConfig } from "../data/site";
+import CommandPalette from "./CommandPalette";
+import PalettePicker from "./PalettePicker";
 
 const SECTION_LINKS = [
   { id: "work", label: "Work" },
@@ -18,7 +20,15 @@ export default function Header() {
   const { theme, toggleTheme } = useTheme();
   const [activeId, setActiveId] = useState<string>("work");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const barRef = useRef<HTMLDivElement>(null);
+  const paletteBtnRef = useRef<HTMLButtonElement>(null);
 
+  const restorePaletteFocus = useCallback(() => {
+    paletteBtnRef.current?.focus();
+  }, []);
+
+  // Scroll-spy
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
 
@@ -42,23 +52,65 @@ export default function Header() {
     return () => observer.disconnect();
   }, []);
 
+  // Scroll progress rail (writes a CSS variable, no React re-renders)
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    let raf = 0;
+    function update() {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      bar?.style.setProperty("--progress", p.toFixed(4));
+    }
+    function onScroll() {
+      if (!raf) raf = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Ctrl/Cmd+K opens the palette
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const iconBtn =
+    "items-center gap-1.5 px-2.5 py-1.5 rounded-full border-2 border-edge bg-ink-raised text-paper font-mono text-[11px] font-semibold cursor-pointer transition-all hover:-translate-y-0.5 hover:bg-signal-subtle active:translate-y-0.5";
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 border-b border-line bg-ink/85 backdrop-blur-md">
-      <div className="max-w-4xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-3">
+    <header className="fixed top-0 left-0 right-0 z-40 border-b-2 border-edge bg-ink/90 backdrop-blur-md">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
         <a
           href="#top"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2 font-display text-sm font-semibold text-paper tracking-tight hover:text-signal transition-colors shrink-0"
+          className="group flex items-center gap-2.5 font-display text-base font-extrabold text-paper tracking-tight shrink-0"
         >
           <span
             aria-hidden="true"
-            className="w-2 h-2 rounded-xs bg-signal inline-block shrink-0"
-          />
+            className="grid h-8 w-8 place-items-center rounded-lg border-2 border-edge bg-orange text-cocoa text-sm transition-transform duration-300 group-hover:rotate-[14deg] group-hover:scale-110"
+            style={{ boxShadow: "2px 2px 0 var(--color-edge)" }}
+          >
+            A
+          </span>
           <span>{siteConfig.name}</span>
         </a>
 
         {/* Desktop anchor navigation */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-5">
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
           {SECTION_LINKS.map((item) => {
             const active = activeId === item.id;
             return (
@@ -66,17 +118,13 @@ export default function Header() {
                 key={item.id}
                 href={`#${item.id}`}
                 aria-current={active ? "location" : undefined}
-                className={`text-xs font-mono uppercase tracking-wider transition-colors relative py-1 ${
-                  active ? "text-paper" : "text-paper-dim hover:text-paper"
+                className={`rounded-full border-2 px-3 py-1 text-xs font-mono font-semibold uppercase tracking-wider transition-all ${
+                  active
+                    ? "border-edge bg-orange text-cocoa"
+                    : "border-transparent text-paper-dim hover:text-paper hover:border-line-strong"
                 }`}
               >
                 {item.label}
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 right-0 -bottom-0.5 h-px bg-signal"
-                  />
-                )}
               </a>
             );
           })}
@@ -85,35 +133,45 @@ export default function Header() {
         {/* Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
           <button
+            ref={paletteBtnRef}
+            type="button"
+            onClick={() => setPaletteOpen(true)}
+            aria-label="Open quick jump menu (Ctrl or Command K)"
+            aria-haspopup="dialog"
+            className={`hidden sm:inline-flex ${iconBtn}`}
+          >
+            <CommandIcon size={12} aria-hidden="true" />
+            <span>K</span>
+          </button>
+
+          <div className="hidden sm:block">
+            <PalettePicker buttonClassName={`inline-flex ${iconBtn}`} />
+          </div>
+
+          <button
             type="button"
             onClick={toggleTheme}
             aria-pressed={theme === "light"}
-            aria-label={
-              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
-            }
-            className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-sm border border-line bg-ink-raised hover:border-line-strong text-paper-dim hover:text-paper font-mono text-[11px] transition-colors cursor-pointer"
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            className={`hidden sm:inline-flex ${iconBtn}`}
           >
             {theme === "dark" ? (
               <Moon size={12} aria-hidden="true" />
             ) : (
-              <Sun size={12} aria-hidden="true" className="text-signal" />
+              <Sun size={12} aria-hidden="true" />
             )}
-            <span className="sr-only">
-              {theme === "dark" ? "Dark" : "Light"}
-            </span>
+            <span className="sr-only">{theme === "dark" ? "Dark" : "Light"}</span>
           </button>
 
           <button
             type="button"
             onClick={toggleMotion}
             aria-pressed={!reducedMotion}
-            aria-label={
-              reducedMotion ? "Turn motion on" : "Turn motion off"
-            }
-            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-line bg-ink-raised hover:border-line-strong text-paper-dim hover:text-paper font-mono text-[11px] transition-colors cursor-pointer"
+            aria-label={reducedMotion ? "Turn motion on" : "Turn motion off"}
+            className={`hidden sm:inline-flex ${iconBtn}`}
           >
             {reducedMotion ? (
-              <Pause size={12} aria-hidden="true" className="text-paper-dim" />
+              <Pause size={12} aria-hidden="true" />
             ) : (
               <Sparkles size={12} aria-hidden="true" className="text-signal" />
             )}
@@ -126,24 +184,25 @@ export default function Header() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="md:hidden inline-flex items-center justify-center p-1.5 rounded-sm border border-line bg-ink-raised text-paper hover:border-signal transition-colors cursor-pointer"
+            className={`inline-flex md:hidden !px-2 !py-2 ${iconBtn}`}
           >
-            {mobileOpen ? (
-              <X size={16} aria-hidden="true" />
-            ) : (
-              <Menu size={16} aria-hidden="true" />
-            )}
+            {mobileOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
           </button>
         </div>
+      </div>
+
+      {/* Scroll progress */}
+      <div className="progress-rail" aria-hidden="true">
+        <div ref={barRef} className="progress-bar" />
       </div>
 
       {/* Mobile drawer */}
       {mobileOpen && (
         <div
           id="mobile-nav"
-          className="md:hidden border-t border-line bg-ink/95 backdrop-blur-md px-4 py-4"
+          className="md:hidden border-t-2 border-edge bg-ink px-4 py-4 animate-rise"
         >
-          <nav aria-label="Mobile primary" className="grid grid-cols-2 gap-1.5">
+          <nav aria-label="Mobile primary" className="grid grid-cols-2 gap-2">
             {SECTION_LINKS.map((item) => {
               const active = activeId === item.id;
               return (
@@ -152,10 +211,10 @@ export default function Header() {
                   href={`#${item.id}`}
                   onClick={() => setMobileOpen(false)}
                   aria-current={active ? "location" : undefined}
-                  className={`px-3 py-2 rounded-sm font-mono text-xs uppercase tracking-wider transition-colors ${
+                  className={`px-3 py-2.5 rounded-xl border-2 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
                     active
-                      ? "bg-signal-subtle text-signal border border-signal/30"
-                      : "text-paper-dim hover:text-paper hover:bg-ink-raised"
+                      ? "border-edge bg-orange text-cocoa"
+                      : "border-line-strong text-paper hover:bg-ink-raised"
                   }`}
                 >
                   {item.label}
@@ -164,36 +223,41 @@ export default function Header() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2 mt-3 pt-3 border-t border-line">
+          <div className="flex items-center gap-2 mt-3 pt-3 border-t-2 border-dashed border-line-strong">
             <button
               type="button"
-              onClick={toggleTheme}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-line bg-ink-raised font-mono text-xs text-paper cursor-pointer"
+              onClick={() => {
+                setMobileOpen(false);
+                setPaletteOpen(true);
+              }}
+              className={`inline-flex flex-1 justify-center ${iconBtn}`}
             >
-              {theme === "dark" ? (
-                <Moon size={13} aria-hidden="true" />
-              ) : (
-                <Sun size={13} aria-hidden="true" className="text-signal" />
-              )}
+              <CommandIcon size={13} aria-hidden="true" />
+              <span>Jump</span>
+            </button>
+            <PalettePicker align="left" buttonClassName={`inline-flex flex-1 justify-center ${iconBtn}`} />
+            <button type="button" onClick={toggleTheme} className={`inline-flex flex-1 justify-center ${iconBtn}`}>
+              {theme === "dark" ? <Moon size={13} aria-hidden="true" /> : <Sun size={13} aria-hidden="true" />}
               <span>{theme === "dark" ? "Dark" : "Light"}</span>
             </button>
-
             <button
               type="button"
               onClick={toggleMotion}
               aria-pressed={!reducedMotion}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-line bg-ink-raised font-mono text-xs text-paper cursor-pointer"
+              className={`inline-flex flex-1 justify-center ${iconBtn}`}
             >
-              {reducedMotion ? (
-                <Pause size={13} aria-hidden="true" />
-              ) : (
-                <Sparkles size={13} aria-hidden="true" className="text-signal" />
-              )}
+              {reducedMotion ? <Pause size={13} aria-hidden="true" /> : <Sparkles size={13} aria-hidden="true" className="text-signal" />}
               <span>{reducedMotion ? "Motion off" : "Motion on"}</span>
             </button>
           </div>
         </div>
       )}
+
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        onRestoreFocus={restorePaletteFocus}
+      />
     </header>
   );
 }

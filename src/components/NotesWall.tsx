@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RefreshCw, X } from "lucide-react";
-import { NOTE_LIMITS } from "../lib/noteValidation";
+import { CheckCircle2, RefreshCw, Send, Trash2, X } from "lucide-react";
+import { NOTE_LIMITS, validateNoteSubmission } from "../lib/noteValidation";
 
 export type NoteColor = "yellow" | "pink" | "mint" | "blue" | "lavender";
 
 const NOTE_COLORS: readonly {
   id: NoteColor;
   label: string;
-  varName: string;
   hex: string;
 }[] = [
-  { id: "yellow", label: "Yellow", varName: "var(--note-yellow)", hex: "#fef08a" },
-  { id: "pink", label: "Pink", varName: "var(--note-pink)", hex: "#fbcfe8" },
-  { id: "mint", label: "Mint", varName: "var(--note-mint)", hex: "#bbf7d0" },
-  { id: "blue", label: "Blue", varName: "var(--note-blue)", hex: "#bfdbfe" },
-  { id: "lavender", label: "Lavender", varName: "var(--note-lavender)", hex: "#ddd6fe" },
+  { id: "yellow", label: "Yellow", hex: "#ffd86b" },
+  { id: "pink", label: "Pink", hex: "#ff8fb1" },
+  { id: "mint", label: "Mint", hex: "#7fd6b0" },
+  { id: "blue", label: "Blue", hex: "#8ec5ff" },
+  { id: "lavender", label: "Lavender", hex: "#c9b8ff" },
 ];
 
 const COLOR_MAP: Record<NoteColor, string> = {
@@ -37,13 +36,13 @@ interface PublicNote {
   pending?: boolean;
 }
 
-/** Deterministic slight tilt (-3deg .. +3deg) derived from note id */
+/** Deterministic slight tilt (-2deg .. +2deg) derived from note id */
 function getRotationFromId(id: string): number {
   let hash = 0;
   for (let i = 0; i < id.length; i++) {
     hash = (hash * 31 + id.charCodeAt(i)) | 0;
   }
-  const normalized = (Math.abs(hash) % 601) / 100 - 3; // -3.00 to +3.00
+  const normalized = (Math.abs(hash) % 401) / 100 - 2;
   return Math.round(normalized * 10) / 10;
 }
 
@@ -104,7 +103,7 @@ export default function NotesWall() {
   const [message, setMessage] = useState("");
   const [color, setColor] = useState<NoteColor>("yellow");
   const [website, setWebsite] = useState(""); // hidden honeypot
-  const [renderedAt] = useState<number>(() => Date.now());
+  const [renderedAt, setRenderedAt] = useState<number>(() => Date.now());
   const [submitting, setSubmitting] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{
     kind: "idle" | "sent" | "error";
@@ -127,7 +126,10 @@ export default function NotesWall() {
         else qs.set("offset", String(offset));
 
         const res = await fetch(`/api/notes?${qs}`);
-        if (!res.ok) throw new Error("Notes API unavailable");
+        const contentType = res.headers.get("content-type") || "";
+        if (!res.ok || !contentType.includes("application/json")) {
+          throw new Error("Notes API unavailable");
+        }
 
         const data = (await res.json()) as {
           notes?: PublicNote[];
@@ -164,66 +166,74 @@ export default function NotesWall() {
   );
 
   useEffect(() => {
-    let mounted = true;
-    async function init() {
-      try {
-        const res = await fetch(`/api/notes?limit=${PAGE_SIZE}&offset=0`);
-        if (!res.ok) throw new Error("Notes API unavailable");
-        const data = (await res.json()) as {
-          notes?: PublicNote[];
-          hasMore?: boolean;
-          nextCursor?: string | null;
-        };
-        if (!mounted) return;
-        const incoming = Array.isArray(data.notes) ? data.notes : [];
-        setNotes(incoming);
-        setHasMore(Boolean(data.hasMore));
-        setNextCursor(data.nextCursor ?? null);
-      } catch {
-        if (!mounted) return;
-        setLoadError(
-          "Could not load notes right now. The rest of the site still works."
-        );
-      } finally {
-        if (mounted) setLoading(false);
-      }
-    }
-    init();
-    return () => {
-      mounted = false;
-    };
-  }, []);
+    const timer = window.setTimeout(() => {
+      void loadPage(null, 0, false);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadPage]);
 
-  // Dialog Escape + focus restoration
+  // Dialog Escape, body scroll lock & focus restoration
   useEffect(() => {
     if (!activeNote) return;
+    const prevOverflow = document.body.style.overflow;
+    const triggerEl = lastTriggerRef.current;
+    document.body.style.overflow = "hidden";
     closeBtnRef.current?.focus();
 
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault();
         setActiveNote(null);
-        requestAnimationFrame(() => lastTriggerRef.current?.focus());
       }
     }
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      triggerEl?.focus({ preventScroll: true });
+    };
   }, [activeNote]);
+
+  function removePendingLocal(id: string) {
+    setPendingLocal((prev) => {
+      const next = prev.filter((n) => n.id !== id);
+      savePendingLocal(next);
+      return next;
+    });
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitting(true);
     setStatusMsg({ kind: "idle", text: "" });
 
-    const trimmedName = name.trim() || "Anonymous";
+    const trimmedName = name.trim();
     const trimmedMsg = message.trim();
+
+    // Instant client-side validation using the exact server rules
+    const clientCheck = validateNoteSubmission({
+      name: trimmedName,
+      message: trimmedMsg,
+      color,
+      website,
+      renderedAt,
+    });
+
+    if (!clientCheck.ok) {
+      setStatusMsg({
+        kind: "error",
+        text: clientCheck.error,
+      });
+      return;
+    }
+
+    setSubmitting(true);
 
     try {
       const res = await fetch("/api/notes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: trimmedName === "Anonymous" ? "" : trimmedName,
+          name: trimmedName,
           message: trimmedMsg,
           color,
           website,
@@ -231,11 +241,14 @@ export default function NotesWall() {
         }),
       });
 
-      const data = (await res.json().catch(() => ({}))) as {
-        id?: string;
-        error?: string;
-        message?: string;
-      };
+      const contentType = res.headers.get("content-type") || "";
+      const data = contentType.includes("application/json")
+        ? ((await res.json().catch(() => ({}))) as {
+            id?: string;
+            error?: string;
+            message?: string;
+          })
+        : {};
 
       if (!res.ok) {
         setStatusMsg({
@@ -247,7 +260,7 @@ export default function NotesWall() {
 
       const localEntry: PublicNote = {
         id: data.id || `local-${Date.now()}`,
-        name: trimmedName,
+        name: trimmedName || "Anonymous",
         message: trimmedMsg,
         color,
         created_at: new Date().toISOString(),
@@ -263,9 +276,10 @@ export default function NotesWall() {
       setName("");
       setMessage("");
       setWebsite("");
+      setRenderedAt(Date.now());
       setStatusMsg({
         kind: "sent",
-        text: data.message || "Note sent — waiting for approval.",
+        text: "Thanks, your note is waiting for review.",
       });
     } catch {
       setStatusMsg({
@@ -277,27 +291,36 @@ export default function NotesWall() {
     }
   }
 
-  const allDisplayedNotes: PublicNote[] = [...pendingLocal, ...notes];
+  // Deduplicate pending entries that already exist in approved `notes`
+  const approvedIds = new Set(notes.map((n) => n.id));
+  const visiblePending = pendingLocal.filter((p) => !approvedIds.has(p.id));
+  const allDisplayedNotes: PublicNote[] = [...visiblePending, ...notes];
   const noteCount = notes.length;
 
   return (
-    <div className="slate-board border border-line-strong rounded-sm p-4 sm:p-6">
-      {/* Board Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-line">
+    <div className="space-y-5">
+      {/* Header row matching reference */}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-line-strong">
         <div className="flex items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="w-2 h-2 rounded-full bg-signal inline-block"
-          />
-          <h3 className="font-mono text-xs uppercase tracking-wider text-paper">
+          <h3 className="font-display text-lg font-bold text-paper">
             Leave a note
           </h3>
+          <span className="font-mono text-[11px] text-paper-dim tabular-nums">
+            {loading
+              ? "Loading…"
+              : `${noteCount} ${noteCount === 1 ? "note" : "notes"}`}
+          </span>
+          {visiblePending.length > 0 && (
+            <span className="rounded-full border border-line px-2 py-0.5 font-mono text-[10px] text-signal">
+              +{visiblePending.length} pending
+            </span>
+          )}
         </div>
-        <span className="font-mono text-[11px] text-paper-dim tabular-nums">
-          {loading
-            ? "Loading…"
-            : `${noteCount} ${noteCount === 1 ? "note" : "notes"} on board`}
-        </span>
+        <p className="font-mono text-[11px] text-paper-dim">
+          {import.meta.env.DEV
+            ? "Local dev preview — notes stay in memory."
+            : "Public board · reviewed before posting."}
+        </p>
       </div>
 
       {/* Live status announcer */}
@@ -305,135 +328,161 @@ export default function NotesWall() {
         {statusMsg.text}
       </p>
 
-      {/* Sticky-note Grid (DOM order matches visual order: composer -> pending -> newest approved) */}
-      <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5 list-none p-0 m-0">
-        {/* Cell 1: Composer Sticky Note */}
-        <li className="aspect-square">
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="sticky-note h-full w-full rounded-[2px] p-3.5 sm:p-4 flex flex-col justify-between gap-2"
-            style={{
-              backgroundColor: COLOR_MAP[color],
-              ["--note-angle" as string]: "-1.2deg",
+      {/* Compact horizontal composer bar across the top */}
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="rounded-lg border border-line-strong bg-ink-raised px-4 py-3 flex flex-col md:flex-row md:items-center gap-3"
+      >
+        <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <label htmlFor="sticky-message" className="sr-only">
+            Write a note
+          </label>
+          <input
+            id="sticky-message"
+            type="text"
+            required
+            maxLength={NOTE_LIMITS.maxMessageLength}
+            value={message}
+            onChange={(e) => {
+              setMessage(e.target.value);
+              if (statusMsg.kind === "error") {
+                setStatusMsg({ kind: "idle", text: "" });
+              }
             }}
+            placeholder="Write a short line… (no links)"
+            className="flex-1 min-w-0 bg-transparent text-paper placeholder:text-paper-dim/75 text-sm py-1 focus:outline-none"
+          />
+
+          <span className="hidden sm:inline h-4 w-px bg-line shrink-0" aria-hidden="true" />
+
+          <input
+            type="text"
+            aria-label="Your name (optional)"
+            maxLength={NOTE_LIMITS.maxNameLength}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Name (optional)"
+            className="w-full sm:w-36 bg-transparent text-paper placeholder:text-paper-dim/75 font-mono text-xs py-1 focus:outline-none"
+          />
+
+          {/* Hidden honeypot */}
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="sticky-website">Website</label>
+            <input
+              id="sticky-website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between md:justify-end gap-3 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-line">
+          <div
+            role="radiogroup"
+            aria-label="Sticky note color"
+            className="flex items-center gap-1.5"
           >
-            <span className="sticky-tape" aria-hidden="true" />
-
-            <div className="flex flex-col gap-1.5 flex-1 min-h-0 pt-1">
-              <div className="flex items-center justify-between gap-1">
+            {NOTE_COLORS.map((swatch) => {
+              const checked = color === swatch.id;
+              return (
                 <label
-                  htmlFor="sticky-message"
-                  className="font-mono text-[10px] uppercase tracking-wider text-[var(--note-ink-muted)]"
+                  key={swatch.id}
+                  className="cursor-pointer inline-flex items-center justify-center"
+                  title={swatch.label}
                 >
-                  New note
+                  <input
+                    type="radio"
+                    name="note-color"
+                    value={swatch.id}
+                    checked={checked}
+                    onChange={() => setColor(swatch.id)}
+                    className="sr-only peer"
+                    aria-label={swatch.label}
+                  />
+                  <span
+                    className={`w-4 h-4 rounded-full border transition-transform peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-signal ${
+                      checked
+                        ? "border-paper scale-115 ring-1 ring-paper"
+                        : "border-[#121212]/40 opacity-80 hover:opacity-100"
+                    }`}
+                    style={{ backgroundColor: swatch.hex }}
+                  />
+                  <span className="sr-only">{swatch.label}</span>
                 </label>
-                <span className="font-mono text-[10px] text-[var(--note-ink-muted)] tabular-nums">
-                  {message.length}/{NOTE_LIMITS.maxMessageLength}
-                </span>
-              </div>
+              );
+            })}
+          </div>
 
-              <textarea
-                id="sticky-message"
-                required
-                maxLength={NOTE_LIMITS.maxMessageLength}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Write a note…"
-                className="w-full flex-1 min-h-[56px] bg-transparent text-[var(--note-ink)] placeholder:text-[var(--note-ink-muted)]/70 font-[var(--font-hand)] text-base sm:text-lg leading-snug resize-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#121212] rounded-xs"
-              />
+          <span className="font-mono text-[10px] text-paper-dim tabular-nums hidden sm:inline">
+            {message.length}/{NOTE_LIMITS.maxMessageLength}
+          </span>
 
-              <input
-                type="text"
-                aria-label="Your name (optional)"
-                maxLength={NOTE_LIMITS.maxNameLength}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Name (optional)"
-                className="w-full bg-transparent border-b border-[#121212]/25 pb-0.5 font-mono text-[11px] text-[var(--note-ink)] placeholder:text-[var(--note-ink-muted)]/75 focus:outline-none focus:border-[#121212]"
-              />
+          <button
+            type="submit"
+            disabled={submitting || message.trim().length === 0}
+            className="px-4 py-2 rounded-md bg-orange text-cocoa font-mono text-xs font-bold hover:opacity-90 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed transition-opacity inline-flex items-center gap-1.5 shrink-0"
+          >
+            <Send size={12} aria-hidden="true" />
+            <span>{submitting ? "Sending…" : "Post note"}</span>
+          </button>
+        </div>
+      </form>
 
-              {/* Hidden honeypot */}
-              <div className="sr-only" aria-hidden="true">
-                <label htmlFor="sticky-website">Website</label>
-                <input
-                  id="sticky-website"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  value={website}
-                  onChange={(e) => setWebsite(e.target.value)}
-                />
-              </div>
-            </div>
+      {/* Thank-you / status feedback */}
+      {statusMsg.kind === "sent" && (
+        <div
+          role="status"
+          className="rounded-lg border border-orange/60 bg-signal-subtle px-4 py-3 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-paper"
+        >
+          <span className="inline-flex items-center gap-2 font-semibold">
+            <CheckCircle2 size={15} className="text-signal shrink-0" aria-hidden="true" />
+            {statusMsg.text}
+          </span>
+          <button
+            type="button"
+            onClick={() => setStatusMsg({ kind: "idle", text: "" })}
+            className="text-signal underline underline-offset-4 hover:text-paper cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
-            <div className="flex flex-col gap-1.5 pt-1">
-              {/* Labeled pastel radio group */}
-              <div
-                role="radiogroup"
-                aria-label="Sticky note color"
-                className="flex items-center justify-between gap-1"
-              >
-                {NOTE_COLORS.map((swatch) => {
-                  const checked = color === swatch.id;
-                  return (
-                    <label
-                      key={swatch.id}
-                      className="cursor-pointer inline-flex items-center justify-center"
-                      title={swatch.label}
-                    >
-                      <input
-                        type="radio"
-                        name="note-color"
-                        value={swatch.id}
-                        checked={checked}
-                        onChange={() => setColor(swatch.id)}
-                        className="sr-only peer"
-                        aria-label={swatch.label}
-                      />
-                      <span
-                        className={`w-4 h-4 rounded-full border transition-transform peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#121212] ${
-                          checked
-                            ? "border-[#121212] scale-110 ring-1 ring-[#121212]"
-                            : "border-[#121212]/40"
-                        }`}
-                        style={{ backgroundColor: swatch.hex }}
-                      />
-                      <span className="sr-only">{swatch.label}</span>
-                    </label>
-                  );
-                })}
-              </div>
+      {statusMsg.kind === "error" && (
+        <p role="alert" className="font-mono text-xs text-signal font-semibold">
+          {statusMsg.text}
+        </p>
+      )}
 
-              <button
-                type="submit"
-                disabled={submitting || message.trim().length === 0}
-                className="w-full py-1.5 rounded-xs bg-[#121212] text-[#ededed] hover:opacity-90 disabled:opacity-45 font-mono text-[11px] uppercase tracking-wider cursor-pointer disabled:cursor-not-allowed transition-opacity"
-              >
-                {submitting ? "Sticking…" : "Stick it"}
-              </button>
-            </div>
-          </form>
-        </li>
-
+      {/* Compact landscape sticky-note grid */}
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 list-none p-0 m-0">
         {/* Loading skeleton notes */}
         {loading &&
-          [0, 1, 2].map((i) => (
-            <li key={`sk-${i}`} className="aspect-square" aria-hidden="true">
-              <div className="h-full w-full rounded-[2px] border border-line bg-ink-surface/70 animate-pulse" />
+          [0, 1, 2, 3].map((i) => (
+            <li key={`sk-${i}`} className="h-[138px]" aria-hidden="true">
+              <div className="h-full w-full rounded-[3px] border border-dashed border-line-strong bg-ink-surface/50 animate-pulse" />
             </li>
           ))}
 
         {/* Visitor's own pending notes + Public approved notes */}
         {!loading &&
-          allDisplayedNotes.map((note) => {
+          allDisplayedNotes.map((note, noteIndex) => {
             const angle = getRotationFromId(note.id);
             const noteColor = getColorById(note.id, note.color);
             const author = note.name || "Anonymous";
+            const initial = author.trim().charAt(0).toUpperCase() || "A";
             const relDate = formatRelativeDate(note.created_at);
 
             return (
-              <li key={note.id} className="aspect-square">
+              <li
+                key={note.id}
+                className="relative h-[142px] note-in pt-1.5"
+                style={{ ["--i" as string]: noteIndex }}
+              >
                 <button
                   type="button"
                   onClick={(e) => {
@@ -443,65 +492,68 @@ export default function NotesWall() {
                   aria-label={`Note from ${author}, ${relDate}${
                     note.pending ? ", waiting for approval" : ""
                   }`}
-                  className="sticky-note h-full w-full rounded-[2px] p-3.5 sm:p-4 text-left flex flex-col justify-between cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+                  className="sticky-note group h-full w-full rounded-[3px] px-4 py-3.5 text-left flex flex-col justify-between cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
                   style={{
                     backgroundColor: COLOR_MAP[noteColor],
                     ["--note-angle" as string]: `${angle}deg`,
                   }}
                 >
                   <span className="sticky-tape" aria-hidden="true" />
-
-                  <div className="pt-1.5 flex-1 min-h-0 overflow-hidden">
+                  <div className="flex-1 min-h-0 overflow-hidden pt-1">
                     {note.pending && (
-                      <span className="inline-block font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-xs border border-[#121212]/35 text-[#121212] mb-1.5">
-                        Waiting for approval
+                      <span className="inline-block font-mono text-[8px] uppercase tracking-wider px-1 py-0.5 rounded-xs border border-[#121212]/40 text-[#121212] mr-1.5 align-middle">
+                        Pending
                       </span>
                     )}
-                    <p className="font-[var(--font-hand)] text-lg sm:text-xl leading-snug text-[var(--note-ink)] line-clamp-4 sm:line-clamp-5 whitespace-pre-wrap break-words">
+                    <p className="font-[var(--font-hand)] text-[17px] leading-snug text-[var(--note-ink)] line-clamp-3 whitespace-pre-wrap break-words">
                       {note.message}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-[#121212]/15 flex items-center justify-between gap-2 font-mono text-[10px] text-[var(--note-ink-muted)] w-full">
-                    <span className="truncate">{author}</span>
-                    <time dateTime={note.created_at} className="shrink-0">
-                      {relDate}
-                    </time>
+                  {/* Bottom-right compact avatar + underlined author name */}
+                  <div className="flex items-center justify-end gap-2 pt-1.5 pr-3 w-full">
+                    <span
+                      aria-hidden="true"
+                      className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#121212] text-[#fff4e3] font-mono text-[10px] font-bold"
+                    >
+                      {initial}
+                    </span>
+                    <span className="font-[var(--font-hand)] text-sm text-[var(--note-ink)] underline underline-offset-2 decoration-[#121212]/45 truncate max-w-[130px]">
+                      {author}
+                    </span>
                   </div>
                 </button>
+
+                {note.pending && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removePendingLocal(note.id);
+                    }}
+                    aria-label="Remove pending note from this browser"
+                    title="Remove local pending note"
+                    className="absolute top-2 right-2 z-10 grid h-5 w-5 place-items-center rounded-full bg-[#121212]/15 text-[#121212] hover:bg-[#121212] hover:text-[#fff4e3] transition-colors cursor-pointer"
+                  >
+                    <Trash2 size={10} aria-hidden="true" />
+                  </button>
+                )}
               </li>
             );
           })}
       </ul>
 
-      {/* Inline guidance / status feedback */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 font-mono text-[11px]">
-        <p className="text-paper-dim">
-          Notes appear after review. Please don&apos;t share personal details.
-        </p>
-
-        {statusMsg.kind !== "idle" && (
-          <p
-            className={
-              statusMsg.kind === "sent" ? "text-status-ok" : "text-signal"
-            }
-          >
-            {statusMsg.text}
-          </p>
-        )}
-      </div>
-
       {/* Empty or Error banner (never fake notes) */}
       {!loading && loadError && (
-        <div className="mt-4 border border-line rounded-sm p-4 bg-ink-raised/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="nb-card p-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-paper-dim">{loadError}</p>
           <button
             type="button"
             onClick={() => {
               setLoading(true);
-              loadPage(null, 0, false);
+              void loadPage(null, 0, false);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm border border-line-strong text-paper hover:border-signal font-mono text-xs cursor-pointer"
+            className="nb-btn nb-btn--ghost"
           >
             <RefreshCw size={12} aria-hidden="true" />
             <span>Retry</span>
@@ -510,20 +562,20 @@ export default function NotesWall() {
       )}
 
       {!loading && !loadError && allDisplayedNotes.length === 0 && (
-        <p className="mt-4 font-mono text-xs text-paper-dim">
-          Be the first to stick a note.
+        <p className="font-mono text-xs text-paper-dim">
+          Be the first to leave a note.
         </p>
       )}
 
       {hasMore && !loading && (
-        <div className="mt-6 flex justify-center">
+        <div className="flex justify-end">
           <button
             type="button"
             disabled={loadingMore}
-            onClick={() => loadPage(nextCursor, notes.length, true)}
-            className="px-4 py-2 rounded-sm border border-line-strong bg-ink-raised text-paper hover:border-signal hover:text-signal font-mono text-xs transition-colors cursor-pointer disabled:opacity-50"
+            onClick={() => void loadPage(nextCursor, notes.length, true)}
+            className="font-mono text-xs font-semibold text-paper underline underline-offset-4 hover:text-signal cursor-pointer disabled:opacity-50"
           >
-            {loadingMore ? "Loading…" : "Load more"}
+            {loadingMore ? "Loading…" : "See all notes"}
           </button>
         </div>
       )}
@@ -531,11 +583,10 @@ export default function NotesWall() {
       {/* Expanded Note Modal Dialog */}
       {activeNote && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs animate-rise"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
               setActiveNote(null);
-              requestAnimationFrame(() => lastTriggerRef.current?.focus());
             }
           }}
         >
@@ -543,38 +594,33 @@ export default function NotesWall() {
             role="dialog"
             aria-modal="true"
             aria-label={`Full note from ${activeNote.name || "Anonymous"}`}
-            className="relative w-full max-w-sm rounded-[2px] p-6 shadow-2xl text-[var(--note-ink)]"
+            className="animate-pop relative w-full max-w-sm rounded-[4px] border border-[#121212]/40 p-6 text-[var(--note-ink)] shadow-2xl"
             style={{
               backgroundColor: COLOR_MAP[getColorById(activeNote.id, activeNote.color)],
             }}
           >
-            <span className="sticky-tape" aria-hidden="true" />
-
             <button
               ref={closeBtnRef}
               type="button"
-              onClick={() => {
-                setActiveNote(null);
-                requestAnimationFrame(() => lastTriggerRef.current?.focus());
-              }}
+              onClick={() => setActiveNote(null)}
               aria-label="Close note"
-              className="absolute top-3 right-3 p-1 rounded-xs text-[#121212]/70 hover:text-[#121212] hover:bg-[#121212]/10 cursor-pointer"
+              className="absolute top-3 right-3 p-1.5 rounded-full text-[#121212]/75 hover:text-[#121212] hover:bg-[#121212]/10 cursor-pointer"
             >
               <X size={16} aria-hidden="true" />
             </button>
 
             {activeNote.pending && (
               <span className="inline-block font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-xs border border-[#121212]/35 mb-3">
-                Waiting for approval
+                Pending review
               </span>
             )}
 
-            <p className="font-[var(--font-hand)] text-2xl leading-relaxed whitespace-pre-wrap break-words pr-4">
+            <p className="font-[var(--font-hand)] text-2xl leading-relaxed whitespace-pre-wrap break-words pr-6">
               {activeNote.message}
             </p>
 
             <div className="mt-6 pt-3 border-t border-[#121212]/20 flex items-center justify-between gap-2 font-mono text-xs text-[var(--note-ink-muted)]">
-              <span>{activeNote.name || "Anonymous"}</span>
+              <span className="font-semibold">{activeNote.name || "Anonymous"}</span>
               <time dateTime={activeNote.created_at}>
                 {formatRelativeDate(activeNote.created_at)}
               </time>

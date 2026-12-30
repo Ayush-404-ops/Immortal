@@ -1,0 +1,416 @@
+
+/* ---- Color palettes (generated, contrast-checked). Default: ember. ---- */
+html[data-palette="ember"] {
+  --color-ink: #14100d;
+  --color-ink-raised: #1d1713;
+  --color-ink-surface: #271f1a;
+  --color-paper: #f8eee8;
+  --color-paper-dim: #c9b9ae;
+  --color-line: rgba(248, 238, 232, 0.16);
+  --color-line-strong: rgba(248, 238, 232, 0.44);
+  --color-edge: #f8eee8;
+  --color-signal: #ff7029;
+  --color-signal-dim: rgba(255, 84, 0, 0.42);
+  --color-signal-subtle: rgba(255, 84, 0, 0.14);
+  --color-status-ok: #ff7029;
+  --color-cocoa: #14100d;
+  --color-cream: #f8eee8;
+  --color-orange: #ff5400;
+  --color-butter: #f8eee8;
+  --color-mint: #ff7029;
+  --color-sky: #c9b9ae;
+  --color-pink: #ff8c52;
+  --color-lilac: #e5d6cc;
+  --shape-1: 255, 84, 0;
+  --shape-2: 248, 238, 232;
+  --shape-3: 255, 112, 41;
+  --shape-4: 201, 185, 174;
+  --shape-5: 255, 140, 82;
+}
+html[data-palette="ember"][data-theme="light"] {
+  --color-ink: #f8eee8;
+  --color-ink-raised: #fff8f4;
+  --color-ink-surface: #efe1d8;
+  --color-paper: #1a1410;
+  --color-paper-dim: #5c4b41;
+  --color-line: rgba(26, 20, 16, 0.16);
+  --color-line-strong: rgba(26, 20, 16, 0.42);
+  --color-edge: #1a1410;
+  --color-signal: #b83800;
+  --color-signal-dim: rgba(184, 56, 0, 0.3);
+  --color-signal-subtle: rgba(255, 84, 0, 0.12);
+  --color-status-ok: #b83800;
+  --color-cocoa: #1a1410;
+  --color-cream: #f8eee8;
+  --color-orange: #ff5400;
+  --color-butter: #efe1d8;
+  --color-mint: #d94600;
+  --color-sky: #5c4b41;
+  --color-pink: #b83800;
+  --color-lilac: #e5d6cc;
+  --shape-1: 255, 84, 0;
+  --shape-2: 26, 20, 16;
+  --shape-3: 184, 56, 0;
+  --shape-4: 92, 75, 65;
+  --shape-5: 217, 70, 0;
+}
+
+/* Ember editorial refinement: flat fills + crisp single borders instead of heavy offset shadows.
+ * Legacy palettes retain their neo-brutalist offset-shadow styling. */
+html[data-palette="ember"] .nb-card {
+  border-width: 1px;
+  border-color: var(--color-line-strong);
+  border-radius: 14px;
+  box-shadow: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease, background-color 220ms ease;
+}
+
+html[data-palette="ember"] .nb-card--lift:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-orange);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.45);
+}
+
+html[data-palette="ember"] .nb-card--lift:active {
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+html[data-palette="ember"] .nb-btn {
+  border-width: 1px;
+  border-color: var(--color-edge);
+  box-shadow: none;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease, border-color 180ms ease;
+}
+
+html[data-palette="ember"] .nb-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: none;
+}
+
+html[data-palette="ember"] .nb-btn:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+html[data-palette="ember"] .nb-pill {
+  border-width: 1px;
+  border-color: var(--color-edge);
+}
+
+html[data-palette="ember"] .section-title {
+  font-size: clamp(2.35rem, 6vw, 4.25rem);
+  letter-spacing: -0.035em;
+  line-height: 0.96;
+}
+
+html[data-palette="ember"] .section-badge {
+  border-width: 1px;
+  box-shadow: none;
+  transform: none;
+}
+
+html[data-palette="ember"] .band {
+  border-block-width: 1px;
+  border-block-color: var(--color-line);
+}
+
+html[data-palette="ember"] header {
+  border-bottom-width: 1px;
+  border-bottom-color: var(--color-line);
+}
+
+html[data-palette="ember"] header a > span[aria-hidden="true"] {
+  border-width: 1px;
+  box-shadow: none !important;
+}
+
+html[data-palette="ember"] header button,
+html[data-palette="ember"] header nav a {
+  border-width: 1px;
+}
+
+html[data-palette="obsidian"] {
+  --color-ink: #090c12;
+  --color-ink-raised: #111722;
+  --color-ink-surface: #1a2230;
+  --color-paper: #f8fafc;
+  --color-paper-dim: #a9b6c8;
+  --color-line: rgba(248, 250, 252, 0.18);
+  --color-line-strong: rgba(248, 250, 252, 0.4);
+  --color-edge: #f8fafc;
+  --color-signal: #38bdf8;
+  --color-signal-dim: rgba(56, 189, 248, 0.4);
+  --color-signal-subtle: rgba(56, 189, 248, 0.14);
+  --color-status-ok: #38bdf8;
+  --color-cocoa: #090c12;
+  --color-cream: #f8fafc;
+  --color-orange: #38bdf8;
+  --color-butter: #f8fafc;
+  --color-mint: #7dd3fc;
+  --color-sky: #94a3b8;
+  --color-pink: #bae6fd;
+  --color-lilac: #cbd5e1;
+  --shape-1: 56, 189, 248;
+  --shape-2: 248, 250, 252;
+  --shape-3: 125, 211, 252;
+  --shape-4: 148, 163, 184;
+  --shape-5: 186, 230, 253;
+}
+html[data-palette="obsidian"][data-theme="light"] {
+  --color-ink: #f8fafc;
+  --color-ink-raised: #ffffff;
+  --color-ink-surface: #e6edf5;
+  --color-paper: #090c12;
+  --color-paper-dim: #475569;
+  --color-line: rgba(9, 12, 18, 0.16);
+  --color-line-strong: rgba(9, 12, 18, 0.4);
+  --color-edge: #090c12;
+  --color-signal: #0369a1;
+  --color-signal-dim: rgba(3, 105, 161, 0.3);
+  --color-signal-subtle: rgba(3, 105, 161, 0.1);
+  --color-status-ok: #0369a1;
+  --color-cream: #090c12;
+  --shape-1: 39, 132, 173;
+  --shape-2: 173, 175, 176;
+  --shape-3: 87, 147, 176;
+  --shape-4: 103, 114, 128;
+  --shape-5: 130, 161, 177;
+}
+html[data-palette="emerald"] {
+  --color-ink: #090c12;
+  --color-ink-raised: #111722;
+  --color-ink-surface: #1a2230;
+  --color-paper: #f8fafc;
+  --color-paper-dim: #a9b6c8;
+  --color-line: rgba(248, 250, 252, 0.18);
+  --color-line-strong: rgba(248, 250, 252, 0.4);
+  --color-edge: #f8fafc;
+  --color-signal: #10b981;
+  --color-signal-dim: rgba(16, 185, 129, 0.4);
+  --color-signal-subtle: rgba(16, 185, 129, 0.14);
+  --color-status-ok: #10b981;
+  --color-cocoa: #090c12;
+  --color-cream: #f8fafc;
+  --color-orange: #10b981;
+  --color-butter: #f8fafc;
+  --color-mint: #6ee7b7;
+  --color-sky: #94a3b8;
+  --color-pink: #a7f3d0;
+  --color-lilac: #cbd5e1;
+  --shape-1: 16, 185, 129;
+  --shape-2: 248, 250, 252;
+  --shape-3: 110, 231, 183;
+  --shape-4: 148, 163, 184;
+  --shape-5: 167, 243, 208;
+}
+html[data-palette="emerald"][data-theme="light"] {
+  --color-ink: #f8fafc;
+  --color-ink-raised: #ffffff;
+  --color-ink-surface: #e6edf5;
+  --color-paper: #090c12;
+  --color-paper-dim: #475569;
+  --color-line: rgba(9, 12, 18, 0.16);
+  --color-line-strong: rgba(9, 12, 18, 0.4);
+  --color-edge: #090c12;
+  --color-signal: #047857;
+  --color-signal-dim: rgba(4, 120, 87, 0.3);
+  --color-signal-subtle: rgba(4, 120, 87, 0.1);
+  --color-status-ok: #047857;
+  --color-cream: #090c12;
+  --shape-1: 11, 129, 90;
+  --shape-2: 173, 175, 176;
+  --shape-3: 77, 161, 128;
+  --shape-4: 103, 114, 128;
+  --shape-5: 116, 170, 145;
+}
+html[data-palette="midnight"] {
+  --color-ink: #12142b;
+  --color-ink-raised: #1b1e3d;
+  --color-ink-surface: #262a52;
+  --color-paper: #f2f0ff;
+  --color-paper-dim: #c9c6ec;
+  --color-line: rgba(242, 240, 255, 0.18);
+  --color-line-strong: rgba(242, 240, 255, 0.4);
+  --color-edge: #f2f0ff;
+  --color-signal: #7c8cff;
+  --color-signal-dim: rgba(124, 140, 255, 0.4);
+  --color-signal-subtle: rgba(124, 140, 255, 0.14);
+  --color-status-ok: #5eead4;
+  --color-cocoa: #12142b;
+  --color-cream: #f2f0ff;
+  --color-orange: #7c8cff;
+  --color-butter: #ffe66d;
+  --color-mint: #5eead4;
+  --color-sky: #7dd3fc;
+  --color-pink: #f9a8d4;
+  --color-lilac: #c4b5fd;
+  --shape-1: 124, 140, 255;
+  --shape-2: 255, 230, 109;
+  --shape-3: 94, 234, 212;
+  --shape-4: 125, 211, 252;
+  --shape-5: 249, 168, 212;
+}
+html[data-palette="midnight"][data-theme="light"] {
+  --color-ink: #f3f2ff;
+  --color-ink-raised: #fbfaff;
+  --color-ink-surface: #e4e2ff;
+  --color-paper: #12142b;
+  --color-paper-dim: #4b4e7a;
+  --color-line: rgba(18, 20, 43, 0.16);
+  --color-line-strong: rgba(18, 20, 43, 0.4);
+  --color-edge: #12142b;
+  --color-signal: #3f4fd8;
+  --color-signal-dim: rgba(63, 79, 216, 0.3);
+  --color-signal-subtle: rgba(63, 79, 216, 0.1);
+  --color-status-ok: #0b6b55;
+  --color-cream: #12142b;
+  --shape-1: 86, 98, 178;
+  --shape-2: 178, 161, 76;
+  --shape-3: 65, 163, 148;
+  --shape-4: 87, 147, 176;
+  --shape-5: 174, 117, 148;
+}
+html[data-palette="forest"] {
+  --color-ink: #0f2a22;
+  --color-ink-raised: #163629;
+  --color-ink-surface: #1f4636;
+  --color-paper: #effaf3;
+  --color-paper-dim: #bfdcc9;
+  --color-line: rgba(239, 250, 243, 0.18);
+  --color-line-strong: rgba(239, 250, 243, 0.4);
+  --color-edge: #effaf3;
+  --color-signal: #4ade80;
+  --color-signal-dim: rgba(74, 222, 128, 0.4);
+  --color-signal-subtle: rgba(74, 222, 128, 0.14);
+  --color-status-ok: #4ade80;
+  --color-cocoa: #0f2a22;
+  --color-cream: #effaf3;
+  --color-orange: #4ade80;
+  --color-butter: #fde047;
+  --color-mint: #fb923c;
+  --color-sky: #67e8f9;
+  --color-pink: #f9a8d4;
+  --color-lilac: #d9f99d;
+  --shape-1: 74, 222, 128;
+  --shape-2: 253, 224, 71;
+  --shape-3: 251, 146, 60;
+  --shape-4: 103, 232, 249;
+  --shape-5: 249, 168, 212;
+}
+html[data-palette="forest"][data-theme="light"] {
+  --color-ink: #f1faf4;
+  --color-ink-raised: #fafffc;
+  --color-ink-surface: #dcf3e4;
+  --color-paper: #0f2a22;
+  --color-paper-dim: #44614f;
+  --color-line: rgba(15, 42, 34, 0.16);
+  --color-line-strong: rgba(15, 42, 34, 0.4);
+  --color-edge: #0f2a22;
+  --color-signal: #0f7a3d;
+  --color-signal-dim: rgba(15, 122, 61, 0.3);
+  --color-signal-subtle: rgba(15, 122, 61, 0.1);
+  --color-status-ok: #0b6b3f;
+  --color-cream: #0f2a22;
+  --shape-1: 51, 155, 89;
+  --shape-2: 177, 156, 49;
+  --shape-3: 175, 102, 42;
+  --shape-4: 72, 162, 174;
+  --shape-5: 174, 117, 148;
+}
+html[data-palette="mono"] {
+  --color-ink: #0b0b0b;
+  --color-ink-raised: #151515;
+  --color-ink-surface: #202020;
+  --color-paper: #f5f5f5;
+  --color-paper-dim: #bdbdbd;
+  --color-line: rgba(245, 245, 245, 0.18);
+  --color-line-strong: rgba(245, 245, 245, 0.4);
+  --color-edge: #f5f5f5;
+  --color-signal: #c6ff3d;
+  --color-signal-dim: rgba(198, 255, 61, 0.4);
+  --color-signal-subtle: rgba(198, 255, 61, 0.14);
+  --color-status-ok: #9be15d;
+  --color-cocoa: #0b0b0b;
+  --color-cream: #f5f5f5;
+  --color-orange: #c6ff3d;
+  --color-butter: #f5f5f5;
+  --color-mint: #9be15d;
+  --color-sky: #b8b8b8;
+  --color-pink: #ff7a7a;
+  --color-lilac: #d4d4d8;
+  --shape-1: 198, 255, 61;
+  --shape-2: 245, 245, 245;
+  --shape-3: 155, 225, 93;
+  --shape-4: 184, 184, 184;
+  --shape-5: 255, 122, 122;
+}
+html[data-palette="mono"][data-theme="light"] {
+  --color-ink: #f5f5f0;
+  --color-ink-raised: #ffffff;
+  --color-ink-surface: #e8e8e0;
+  --color-paper: #0b0b0b;
+  --color-paper-dim: #555555;
+  --color-line: rgba(11, 11, 11, 0.16);
+  --color-line-strong: rgba(11, 11, 11, 0.4);
+  --color-edge: #0b0b0b;
+  --color-signal: #4d6b00;
+  --color-signal-dim: rgba(77, 107, 0, 0.3);
+  --color-signal-subtle: rgba(77, 107, 0, 0.1);
+  --color-status-ok: #2c6b00;
+  --color-cream: #0b0b0b;
+  --shape-1: 138, 178, 42;
+  --shape-2: 171, 171, 171;
+  --shape-3: 108, 157, 65;
+  --shape-4: 128, 128, 128;
+  --shape-5: 178, 85, 85;
+}
+html[data-palette="berry"] {
+  --color-ink: #2b1030;
+  --color-ink-raised: #3a1742;
+  --color-ink-surface: #4b1f55;
+  --color-paper: #fff0f6;
+  --color-paper-dim: #e3c3d6;
+  --color-line: rgba(255, 240, 246, 0.18);
+  --color-line-strong: rgba(255, 240, 246, 0.4);
+  --color-edge: #fff0f6;
+  --color-signal: #ff6b9a;
+  --color-signal-dim: rgba(255, 107, 154, 0.4);
+  --color-signal-subtle: rgba(255, 107, 154, 0.14);
+  --color-status-ok: #06d6a0;
+  --color-cocoa: #2b1030;
+  --color-cream: #fff0f6;
+  --color-orange: #ff6b9a;
+  --color-butter: #ffd166;
+  --color-mint: #06d6a0;
+  --color-sky: #4cc9f0;
+  --color-pink: #ff9ec4;
+  --color-lilac: #d0a2ff;
+  --shape-1: 255, 107, 154;
+  --shape-2: 255, 209, 102;
+  --shape-3: 6, 214, 160;
+  --shape-4: 76, 201, 240;
+  --shape-5: 255, 158, 196;
+}
+html[data-palette="berry"][data-theme="light"] {
+  --color-ink: #fff0f6;
+  --color-ink-raised: #fff8fb;
+  --color-ink-surface: #ffdcea;
+  --color-paper: #2b1030;
+  --color-paper-dim: #6b3f66;
+  --color-line: rgba(43, 16, 48, 0.16);
+  --color-line-strong: rgba(43, 16, 48, 0.4);
+  --color-edge: #2b1030;
+  --color-signal: #b0124d;
+  --color-signal-dim: rgba(176, 18, 77, 0.3);
+  --color-signal-subtle: rgba(176, 18, 77, 0.1);
+  --color-status-ok: #08693f;
+  --color-cream: #2b1030;
+  --shape-1: 178, 74, 107;
+  --shape-2: 178, 146, 71;
+  --shape-3: 4, 149, 112;
+  --shape-4: 53, 140, 168;
+  --shape-5: 178, 110, 137;
+}

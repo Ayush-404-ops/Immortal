@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw } from "lucide-react";
+import WinConfetti from "./WinConfetti";
 import {
   applyMove,
   createEmptyBoard,
@@ -175,11 +176,36 @@ export default function TicTacToe() {
     statusText = `Player ${turn}'s turn`;
   }
 
+function getLineCoords(line: number[]): { x1: number; y1: number; x2: number; y2: number } {
+  const col = (i: number) => ((i % 3) * 100 + 50) / 3;
+  const row = (i: number) => (Math.floor(i / 3) * 100 + 50) / 3;
+  return {
+    x1: col(line[0]),
+    y1: row(line[0]),
+    x2: col(line[2]),
+    y2: row(line[2]),
+  };
+}
+
   return (
-    <div className="border border-line rounded-sm bg-ink-raised/80 p-5 sm:p-6 max-w-xl">
+    <div
+      className="relative nb-card p-5 sm:p-7 w-full max-w-xl mx-auto overflow-hidden"
+      style={{ ["--accent" as string]: "var(--color-sky)" }}
+    >
+      <WinConfetti active={winResult !== null} />
+
+      {/* Arcade cabinet marquee bar */}
+      <div className="flex items-center justify-between gap-3 pb-3.5 mb-4 border-b border-line font-mono text-[10px] uppercase tracking-[0.2em] text-paper-dim">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-orange" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-paper-dim/50" aria-hidden="true" />
+          <span className="ml-1 text-paper font-bold">Arcade // TTT-01</span>
+        </span>
+        <span className="text-signal">{mode === "cpu" ? difficulty : "2P local"}</span>
+      </div>
       {/* Controls */}
-      <div className="flex flex-wrap items-center gap-3 pb-4 border-b border-line font-mono text-[11px]">
-        <div role="group" aria-label="Game mode" className="inline-flex border border-line rounded-sm overflow-hidden">
+      <div className="flex flex-wrap items-center gap-3 pb-5 border-b-2 border-dashed border-line-strong font-mono text-[11px]">
+        <div role="group" aria-label="Game mode" className="inline-flex border-2 border-edge rounded-lg overflow-hidden">
           <button
             type="button"
             aria-pressed={mode === "cpu"}
@@ -187,9 +213,9 @@ export default function TicTacToe() {
               setMode("cpu");
               resetGame("cpu", playerMark, firstMover);
             }}
-            className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+            className={`px-3 py-2 cursor-pointer transition-colors ${
               mode === "cpu"
-                ? "bg-signal text-ink font-medium"
+                ? "bg-signal text-cocoa font-semibold"
                 : "text-paper-dim hover:text-paper"
             }`}
           >
@@ -202,9 +228,9 @@ export default function TicTacToe() {
               setMode("local");
               resetGame("local", playerMark, firstMover);
             }}
-            className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+            className={`px-3 py-2 cursor-pointer transition-colors ${
               mode === "local"
-                ? "bg-signal text-ink font-medium"
+                ? "bg-signal text-cocoa font-semibold"
                 : "text-paper-dim hover:text-paper"
             }`}
           >
@@ -214,7 +240,7 @@ export default function TicTacToe() {
 
         {mode === "cpu" && (
           <>
-            <div role="group" aria-label="Difficulty" className="inline-flex border border-line rounded-sm overflow-hidden">
+            <div role="group" aria-label="Difficulty" className="inline-flex border-2 border-edge rounded-lg overflow-hidden">
               <button
                 type="button"
                 aria-pressed={difficulty === "easy"}
@@ -222,9 +248,9 @@ export default function TicTacToe() {
                   setDifficulty("easy");
                   resetGame(mode, playerMark, firstMover);
                 }}
-                className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+                className={`px-3 py-2 cursor-pointer transition-colors ${
                   difficulty === "easy"
-                    ? "bg-ink-surface text-paper font-medium"
+                    ? "bg-butter text-cocoa font-semibold"
                     : "text-paper-dim hover:text-paper"
                 }`}
               >
@@ -237,9 +263,9 @@ export default function TicTacToe() {
                   setDifficulty("unbeatable");
                   resetGame(mode, playerMark, firstMover);
                 }}
-                className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+                className={`px-3 py-2 cursor-pointer transition-colors ${
                   difficulty === "unbeatable"
-                    ? "bg-ink-surface text-paper font-medium"
+                    ? "bg-butter text-cocoa font-semibold"
                     : "text-paper-dim hover:text-paper"
                 }`}
               >
@@ -247,7 +273,7 @@ export default function TicTacToe() {
               </button>
             </div>
 
-            <div role="group" aria-label="Your mark" className="inline-flex border border-line rounded-sm overflow-hidden">
+            <div role="group" aria-label="Your mark" className="inline-flex border-2 border-edge rounded-lg overflow-hidden">
               {(["X", "O"] as Mark[]).map((m) => (
                 <button
                   key={m}
@@ -257,9 +283,9 @@ export default function TicTacToe() {
                     setPlayerMark(m);
                     resetGame(mode, m, firstMover);
                   }}
-                  className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+                  className={`px-3 py-2 cursor-pointer transition-colors ${
                     playerMark === m
-                      ? "bg-ink-surface text-signal font-medium"
+                      ? "bg-butter text-cocoa font-semibold"
                       : "text-paper-dim hover:text-paper"
                   }`}
                 >
@@ -268,7 +294,7 @@ export default function TicTacToe() {
               ))}
             </div>
 
-            <div role="group" aria-label="First move" className="inline-flex border border-line rounded-sm overflow-hidden">
+            <div role="group" aria-label="First move" className="inline-flex border-2 border-edge rounded-lg overflow-hidden">
               <button
                 type="button"
                 aria-pressed={firstMover === "player"}
@@ -276,9 +302,9 @@ export default function TicTacToe() {
                   setFirstMover("player");
                   resetGame(mode, playerMark, "player");
                 }}
-                className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+                className={`px-3 py-2 cursor-pointer transition-colors ${
                   firstMover === "player"
-                    ? "bg-ink-surface text-paper font-medium"
+                    ? "bg-butter text-cocoa font-semibold"
                     : "text-paper-dim hover:text-paper"
                 }`}
               >
@@ -291,9 +317,9 @@ export default function TicTacToe() {
                   setFirstMover("computer");
                   resetGame(mode, playerMark, "computer");
                 }}
-                className={`px-2.5 py-1.5 cursor-pointer transition-colors ${
+                className={`px-3 py-2 cursor-pointer transition-colors ${
                   firstMover === "computer"
-                    ? "bg-ink-surface text-paper font-medium"
+                    ? "bg-butter text-cocoa font-semibold"
                     : "text-paper-dim hover:text-paper"
                 }`}
               >
@@ -308,7 +334,7 @@ export default function TicTacToe() {
       <div className="flex items-center justify-between gap-4 py-3 min-h-[2.75rem]">
         <p
           aria-live="polite"
-          className="font-mono text-xs sm:text-sm text-paper font-medium"
+          className="font-display text-base sm:text-lg text-paper font-bold"
         >
           {statusText}
         </p>
@@ -316,62 +342,88 @@ export default function TicTacToe() {
         <button
           type="button"
           onClick={() => resetGame()}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-line-strong text-paper-dim hover:text-paper hover:border-signal font-mono text-[11px] transition-colors cursor-pointer shrink-0"
+          className="nb-btn nb-btn--ghost shrink-0 !py-1.5 !px-3"
         >
           <RotateCcw size={12} aria-hidden="true" />
           <span>Restart</span>
         </button>
       </div>
 
-      {/* 3x3 Board with roving tabindex */}
-      <div
-        role="grid"
-        aria-label="Tic-tac-toe board"
-        className="grid grid-cols-3 gap-2 max-w-[280px] sm:max-w-[300px] mx-auto my-2"
-      >
-        {board.map((cell, index) => {
-          const row = Math.floor(index / 3) + 1;
-          const col = (index % 3) + 1;
-          const isWinningCell = winResult?.line.includes(index) ?? false;
-          const label = `Row ${row}, column ${col}, ${cell ?? "empty"}${
-            isWinningCell ? ", winning square" : ""
-          }`;
+      {/* 3x3 Board with roving tabindex & SVG winning-line draw */}
+      <div className="relative max-w-[300px] sm:max-w-[330px] mx-auto my-3">
+        <div
+          role="grid"
+          aria-label="Tic-tac-toe board"
+          className="grid grid-cols-3 gap-3"
+        >
+          {board.map((cell, index) => {
+            const row = Math.floor(index / 3) + 1;
+            const col = (index % 3) + 1;
+            const isWinningCell = winResult?.line.includes(index) ?? false;
+            const label = `Row ${row}, column ${col}, ${cell ?? "empty"}${
+              isWinningCell ? ", winning square" : ""
+            }`;
 
+            return (
+              <button
+                key={index}
+                ref={(el) => {
+                  cellRefs.current[index] = el;
+                }}
+                type="button"
+                role="gridcell"
+                aria-label={label}
+                tabIndex={index === focusIndex ? 0 : -1}
+                onClick={() => handleCellClick(index)}
+                onKeyDown={(e) => handleCellKeyDown(e, index)}
+                disabled={gameOver || cell !== null || (mode === "cpu" && turn === aiMark)}
+                className={`aspect-square rounded-xl border-2 font-display text-4xl sm:text-5xl font-extrabold flex items-center justify-center transition-all duration-150 cursor-pointer disabled:cursor-default ${
+                  isWinningCell
+                    ? "border-edge bg-butter text-cocoa animate-pop"
+                    : "border-edge bg-ink text-paper enabled:hover:-translate-y-1 enabled:hover:bg-signal-subtle enabled:active:translate-y-0.5"
+                }`}
+              >
+                {cell && (
+                  <span
+                    className={`animate-pop inline-block ${
+                      isWinningCell ? "text-cocoa" : cell === "X" ? "text-signal" : "text-paper"
+                    }`}
+                  >
+                    {cell}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Winning strike-through line (stroke-dashoffset draw) */}
+        {winResult && (() => {
+          const coords = getLineCoords([...winResult.line]);
           return (
-            <button
-              key={index}
-              ref={(el) => {
-                cellRefs.current[index] = el;
-              }}
-              type="button"
-              role="gridcell"
-              aria-label={label}
-              tabIndex={index === focusIndex ? 0 : -1}
-              onClick={() => handleCellClick(index)}
-              onKeyDown={(e) => handleCellKeyDown(e, index)}
-              disabled={gameOver || cell !== null || (mode === "cpu" && turn === aiMark)}
-              className={`aspect-square rounded-sm border font-display text-3xl sm:text-4xl font-semibold flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default ${
-                isWinningCell
-                  ? "border-signal bg-signal-subtle text-signal underline decoration-2 underline-offset-4"
-                  : "border-line-strong bg-ink hover:border-paper-dim text-paper"
-              }`}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 100 100"
+              className="pointer-events-none absolute inset-0 w-full h-full z-10"
+              fill="none"
             >
-              {cell && (
-                <span
-                  className={`animate-rise ${
-                    cell === "X" ? "text-signal" : "text-paper"
-                  }`}
-                >
-                  {cell}
-                </span>
-              )}
-            </button>
+              <line
+                x1={coords.x1}
+                y1={coords.y1}
+                x2={coords.x2}
+                y2={coords.y2}
+                stroke="var(--color-orange)"
+                strokeWidth="4.5"
+                strokeLinecap="round"
+                className="win-line-draw"
+              />
+            </svg>
           );
-        })}
+        })()}
       </div>
 
       {/* Scoreboard */}
-      <div className="mt-5 pt-4 border-t border-line flex items-center justify-between font-mono text-[11px] text-paper-dim">
+      <div className="mt-6 pt-4 border-t-2 border-dashed border-line-strong flex items-center justify-between gap-2 font-mono text-[11px] text-paper-dim">
         <span>{mode === "cpu" ? "Wins" : "X wins"}: <strong className="text-paper tabular-nums">{scores.wins}</strong></span>
         <span>{mode === "cpu" ? "Losses" : "O wins"}: <strong className="text-paper tabular-nums">{scores.losses}</strong></span>
         <span>Draws: <strong className="text-paper tabular-nums">{scores.draws}</strong></span>

@@ -9,13 +9,18 @@ One-page personal engineering portfolio for **Ayush Patel** (B.Tech Computer Sci
 
 ## What's Inside
 
-1. **Hero (`#top`)** — Cursor-reveal name heading, thesis line, availability, `"See work"` and `"Leave a note"` actions.
-2. **Selected work (`#work`)** — Accessible disclosure list (`aria-expanded`) with deep links (`#work-<slug>`). Old `/info` and `/work/:slug` URLs redirect cleanly via `vercel.json` and client fallbacks.
+1. **Hero (`#top`)** — Oversized pointer-reactive `"Ayush Patel"` heading (with Ember radial reveal), thesis line, availability, `"See work"`, `"Leave a note"`, and `"Play a game"` overlay launcher, plus a hand-drawn stroke arrow.
+2. **Selected work (`#work`)** — Detached editorial index rows that transition into full case-study views via the View Transitions API (with CSS fallback), interactive `ArchitectureDiagram`, deep links (`#work-<slug>`), `Escape`/Back support, and Previous/Next navigation.
 3. **How I think (`#about`)** — Short summary of engineering focus and priorities.
-4. **Stack (`#stack`)** — Grouped list of languages, backend, frontend, data, and tools.
-5. **Take a break (`#play`)** — Lazy-loaded, keyboard-accessible **Tic-Tac-Toe** (`src/lib/ticTacToe.ts`, `src/components/TicTacToe.tsx`).
+4. **Stack (`#stack`)** — Interactive `stack.inspect()` terminal panel paired with clickable technology tiles.
+5. **Take a break (`#play`)** — Lazy-loaded, keyboard-accessible **Tic-Tac-Toe** (`src/lib/ticTacToe.ts`, `src/components/TicTacToe.tsx`), also launchable from the hero via `TicTacToeOverlay` with a win confetti burst.
 6. **Notes (`#notes`)** — Lazy-loaded **sticky-note board** (`src/components/NotesWall.tsx`, `api/notes.ts`) on a dark slate board with 5 high-contrast pastel notes (`yellow`, `pink`, `mint`, `blue`, `lavender`).
-7. **Contact (`#contact`)** — GitHub link (plus email, LinkedIn, and résumé PDF when configured in `src/data/site.ts`).
+7. **Contact (`#contact`)** & **Footer** — GitHub link and oversized `"Let's talk ↗"` closing call to action.
+
+## Design Tokens, Palettes & Motion
+
+- **Default palette (`ember`):** Warm two-color editorial system (`#14100D` / `#F8EEE8` + `#FF5400` orange fills, `#FF7029` dark accent text, `#D94600` large light display text, `#B83800` small light text). Verified via `node scripts/check-contrast.mjs` (`25/25 PASS`). All 7 previous palettes (`obsidian`, `emerald`, `cocoa`, `midnight`, `forest`, `mono`, `berry`) remain available via the `Colors` picker.
+- **Motion system:** Short non-blocking `"AP"` intro mark (`IntroMark.tsx`, session-once, excluded from SSR/prerendered HTML), accessible masked word-reveal headings (`SplitHeading.tsx`), stroke-drawn underlines/arrows, and GPU-composited parallax (`src/lib/useParallax.ts`). Every animation respects both OS `prefers-reduced-motion` and the header `Motion on/off` toggle. See [`docs/adr/006-award-style-redesign.md`](./docs/adr/006-award-style-redesign.md).
 
 ## Tic-Tac-Toe
 
@@ -68,6 +73,7 @@ npm run typecheck   # tsc -b
 npm run lint        # oxlint
 npm run build       # Client + SSR + pre-rendered HTML, sitemap.xml, robots.txt
 npm run preview     # Serve production dist/ locally
+node scripts/check-contrast.mjs  # Verify Ember palette WCAG AA contrast ratios
 ```
 
 ## Post-Deploy Manual Checklist

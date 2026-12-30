@@ -1,3 +1,4 @@
+import { readRgbVar, usePalette } from "../lib/palette";
 import { useEffect, useRef } from "react";
 import { useMotionPreference } from "../context/MotionContext";
 import { useTheme } from "../context/ThemeContext";
@@ -8,8 +9,8 @@ import { useTheme } from "../context/ThemeContext";
  * ========================================================================== */
 const GEO_CONFIG = {
   /** Base shape count on desktop vs. mobile/tablet viewports */
-  desktopCount: 38,
-  mobileCount: 18,
+  desktopCount: 34,
+  mobileCount: 14,
   mobileBreakpoint: 768,
 
   /** Natural drift speed multiplier (lower = calmer ambient motion) */
@@ -39,30 +40,42 @@ const GEO_CONFIG = {
   /** Color palettes (kept low-opacity so foreground text stays readable) */
   palettes: {
     dark: {
-      primary: "255, 122, 41",   // #ff7a29 — Signal Orange
-      secondary: "237, 237, 237", // #ededed — Crisp Bone White
-      lineOpacity: 0.16,
-      cursorLineOpacity: 0.28,
-      minShapeOpacity: 0.15,
-      maxShapeOpacity: 0.32,
+      primary: "255, 122, 41", // orange
+      colors: [
+        "255, 122, 41", // orange
+        "255, 216, 107", // butter
+        "127, 214, 176", // mint
+        "142, 197, 255", // sky
+        "255, 143, 177", // pink
+      ],
+      lineOpacity: 0.22,
+      cursorLineOpacity: 0.4,
+      minShapeOpacity: 0.3,
+      maxShapeOpacity: 0.58,
     },
     light: {
-      primary: "217, 78, 0",     // #d94e00 — Burnt Signal Orange
-      secondary: "18, 18, 18",   // #121212 — Deep Charcoal
-      lineOpacity: 0.14,
-      cursorLineOpacity: 0.26,
-      minShapeOpacity: 0.15,
-      maxShapeOpacity: 0.3,
+      primary: "224, 90, 10",
+      colors: [
+        "224, 90, 10", // orange
+        "214, 150, 0", // amber
+        "20, 150, 100", // green
+        "40, 120, 210", // blue
+        "220, 70, 120", // pink
+      ],
+      lineOpacity: 0.2,
+      cursorLineOpacity: 0.36,
+      minShapeOpacity: 0.3,
+      maxShapeOpacity: 0.55,
     },
   },
 } as const;
 
-type ShapeKind = "triangle" | "hexagon" | "circle";
+type ShapeKind = "triangle" | "hexagon" | "circle" | "diamond" | "plus" | "star";
 
 interface GeoShape {
   kind: ShapeKind;
   filled: boolean;
-  usePrimary: boolean;
+  colorIdx: number;
   /** Anchor / home position in viewport coordinates */
   x: number;
   y: number;
@@ -92,7 +105,7 @@ interface Ripple {
 }
 
 function createShape(width: number, height: number, index: number): GeoShape {
-  const kinds: ShapeKind[] = ["triangle", "hexagon", "circle"];
+  const kinds: ShapeKind[] = ["triangle", "star", "circle", "plus", "hexagon", "diamond"];
   const kind = kinds[index % kinds.length];
   const depth = 0.35 + Math.random() * 0.65;
   const { minShapeOpacity, maxShapeOpacity } = GEO_CONFIG.palettes.dark;
@@ -100,7 +113,7 @@ function createShape(width: number, height: number, index: number): GeoShape {
   return {
     kind,
     filled: Math.random() < 0.32, // balanced mix of wireframe & subtly filled
-    usePrimary: Math.random() < 0.42,
+    colorIdx: Math.floor(Math.random() * 5),
     x: Math.random() * width,
     y: Math.random() * height,
     ox: 0,
@@ -110,7 +123,7 @@ function createShape(width: number, height: number, index: number): GeoShape {
     dx: (Math.random() - 0.5) * GEO_CONFIG.baseSpeed * depth * 2,
     dy: (Math.random() - 0.5) * GEO_CONFIG.baseSpeed * depth * 2,
     depth,
-    size: (kind === "circle" ? 7 : 10) + depth * 16 + Math.random() * 6,
+    size: (kind === "circle" ? 8 : 11) + depth * 22 + Math.random() * 6,
     rotation: Math.random() * Math.PI * 2,
     rotSpeed:
       (Math.random() - 0.5) * GEO_CONFIG.rotationSpeed * (0.6 + depth),
@@ -118,6 +131,37 @@ function createShape(width: number, height: number, index: number): GeoShape {
     baseOpacity:
       minShapeOpacity + Math.random() * (maxShapeOpacity - minShapeOpacity),
   };
+}
+
+function traceStar(ctx: CanvasRenderingContext2D, radius: number) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? radius : radius * 0.45;
+    const angle = (i * Math.PI) / 5 - Math.PI / 2;
+    const px = Math.cos(angle) * r;
+    const py = Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function tracePlus(ctx: CanvasRenderingContext2D, radius: number) {
+  const t = radius * 0.34;
+  ctx.beginPath();
+  ctx.moveTo(-t, -radius);
+  ctx.lineTo(t, -radius);
+  ctx.lineTo(t, -t);
+  ctx.lineTo(radius, -t);
+  ctx.lineTo(radius, t);
+  ctx.lineTo(t, t);
+  ctx.lineTo(t, radius);
+  ctx.lineTo(-t, radius);
+  ctx.lineTo(-t, t);
+  ctx.lineTo(-radius, t);
+  ctx.lineTo(-radius, -t);
+  ctx.lineTo(-t, -t);
+  ctx.closePath();
 }
 
 function tracePolygon(
@@ -146,6 +190,7 @@ export default function GeometricBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { reducedMotion } = useMotionPreference();
   const { theme } = useTheme();
+  const paletteId = usePalette();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -153,7 +198,15 @@ export default function GeometricBackground() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const palette = GEO_CONFIG.palettes[theme];
+    const basePalette = GEO_CONFIG.palettes[theme];
+    const shapeColors = [1, 2, 3, 4, 5].map((n, i) =>
+      readRgbVar(`--shape-${n}`, basePalette.colors[i])
+    );
+    const palette = {
+      ...basePalette,
+      colors: shapeColors,
+      primary: shapeColors[0],
+    };
     const pointer = { x: -9999, y: -9999, active: false };
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -259,7 +312,7 @@ export default function GeometricBackground() {
       }
 
       // 2. Constellation / proximity connecting vector lines
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.4;
       for (let i = 0; i < screenPositions.length; i++) {
         const a = screenPositions[i];
 
@@ -269,10 +322,7 @@ export default function GeometricBackground() {
           if (dist < GEO_CONFIG.linkDistance) {
             const alpha =
               (1 - dist / GEO_CONFIG.linkDistance) * palette.lineOpacity;
-            const rgb =
-              a.shape.usePrimary || b.shape.usePrimary
-                ? palette.primary
-                : palette.secondary;
+            const rgb = palette.colors[a.shape.colorIdx];
             ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
             ctx.beginPath();
             ctx.moveTo(a.sx, a.sy);
@@ -302,8 +352,8 @@ export default function GeometricBackground() {
         const pulse =
           1 + Math.sin(timeSec * GEO_CONFIG.pulseSpeed + s.pulsePhase) * 0.08;
         const r = s.size * pulse;
-        const rgb = s.usePrimary ? palette.primary : palette.secondary;
-        const strokeAlpha = Math.min(0.35, Math.max(0.15, s.baseOpacity));
+        const rgb = palette.colors[s.colorIdx];
+        const strokeAlpha = Math.min(0.62, Math.max(0.3, s.baseOpacity));
 
         ctx.save();
         ctx.translate(sx, sy);
@@ -313,26 +363,25 @@ export default function GeometricBackground() {
           tracePolygon(ctx, 3, r);
         } else if (s.kind === "hexagon") {
           tracePolygon(ctx, 6, r);
+        } else if (s.kind === "diamond") {
+          tracePolygon(ctx, 4, r);
+        } else if (s.kind === "star") {
+          traceStar(ctx, r * 1.1);
+        } else if (s.kind === "plus") {
+          tracePlus(ctx, r * 0.9);
         } else {
           ctx.beginPath();
           ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2);
         }
 
         if (s.filled) {
-          ctx.fillStyle = `rgba(${rgb}, ${(strokeAlpha * 0.42).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${rgb}, ${(strokeAlpha * 0.35).toFixed(3)})`;
           ctx.fill();
         }
         ctx.strokeStyle = `rgba(${rgb}, ${strokeAlpha.toFixed(3)})`;
-        ctx.lineWidth = s.depth > 0.72 ? 1.25 : 0.9;
+        ctx.lineWidth = s.depth > 0.72 ? 2.4 : 1.7;
+        ctx.lineJoin = "round";
         ctx.stroke();
-
-        // Subtle inner vertex dot on near wireframe shapes for precision feel
-        if (!s.filled && s.depth > 0.78 && s.kind !== "circle") {
-          ctx.beginPath();
-          ctx.arc(0, 0, 1.4, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${rgb}, ${(strokeAlpha * 0.9).toFixed(3)})`;
-          ctx.fill();
-        }
 
         ctx.restore();
       }
@@ -344,7 +393,7 @@ export default function GeometricBackground() {
           rp.radius += GEO_CONFIG.rippleSpeed;
           rp.alpha = Math.max(
             0,
-            (1 - rp.radius / GEO_CONFIG.rippleMaxRadius) * 0.34
+            (1 - rp.radius / GEO_CONFIG.rippleMaxRadius) * 0.55
           );
           if (rp.radius >= GEO_CONFIG.rippleMaxRadius || rp.alpha <= 0.005) {
             ripples.splice(i, 1);
@@ -362,7 +411,7 @@ export default function GeometricBackground() {
           tracePolygon(ctx, rp.sides, rp.radius);
         }
         ctx.strokeStyle = `rgba(${palette.primary}, ${rp.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 2.6;
         ctx.stroke();
         ctx.restore();
       }
@@ -419,7 +468,7 @@ export default function GeometricBackground() {
         x: e.clientX,
         y: e.clientY,
         radius: 10,
-        alpha: 0.34,
+        alpha: 0.55,
         sides: cycle[ripples.length % cycle.length],
       });
 
@@ -469,7 +518,7 @@ export default function GeometricBackground() {
       window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [reducedMotion, theme]);
+  }, [reducedMotion, theme, paletteId]);
 
   return (
     <canvas

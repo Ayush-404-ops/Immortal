@@ -1,10 +1,16 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import Header from "./Header";
 import Footer from "./Footer";
-import GeometricBackground from "./GeometricBackground";
+import { BgBlueprintGrid } from "./BackgroundOptions";
+import IntroMark from "./IntroMark";
 import LiquidCursor from "./LiquidCursor";
+import { applyPalette, getPalette } from "../lib/palette";
 
 export default function Shell({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    applyPalette(getPalette());
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col relative">
       <a
@@ -14,7 +20,8 @@ export default function Shell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
 
-      <GeometricBackground />
+      <IntroMark />
+      <BgBlueprintGrid />
       <LiquidCursor />
 
       <div className="relative z-10 flex flex-col min-h-screen">

@@ -56,6 +56,9 @@ export interface Project {
     repo?: string;
     demoVideo?: string;
   };
+  /** Optional real screenshot path (e.g. "/projects/indievault.png"). Falls back to an abstract cover when omitted. */
+  coverImage?: string;
+  coverAlt?: string;
   media?: {
     src: string;
     alt: string;

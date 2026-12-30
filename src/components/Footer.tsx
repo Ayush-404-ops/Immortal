@@ -1,18 +1,77 @@
+import { useEffect, useState } from "react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "../data/site";
+import Reveal from "./Reveal";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
+function formatLocalTime(): string {
+  try {
+    return new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date());
+  } catch {
+    return "";
+  }
+}
+
 export default function Footer() {
+  const [localTime, setLocalTime] = useState<string>("");
+
+  useEffect(() => {
+    const tick = () => setLocalTime(formatLocalTime());
+    const initTimer = window.setTimeout(tick, 0);
+    const interval = window.setInterval(tick, 30_000);
+    return () => {
+      window.clearTimeout(initTimer);
+      window.clearInterval(interval);
+    };
+  }, []);
+
   return (
-    <footer className="border-t border-line mt-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-8 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono text-[11px] text-paper-dim">
-        <p>© {CURRENT_YEAR} {siteConfig.name}</p>
-        <a
-          href="#top"
-          className="hover:text-signal transition-colors w-fit"
-        >
-          Back to top ↑
-        </a>
+    <footer className="border-t border-line bg-ink py-16 sm:py-24 overflow-hidden">
+      <div className="max-w-5xl mx-auto px-4 sm:px-8 space-y-12">
+        <Reveal className="footer-cta flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-signal mb-3">
+              2027 internships &amp; systems work
+            </p>
+            <a
+              href="#contact"
+              className="group inline-flex items-baseline gap-3 font-display font-extrabold tracking-[-0.04em] leading-[0.9] text-paper hover:text-signal transition-colors"
+              style={{ fontSize: "clamp(3rem, 9vw, 6.25rem)" }}
+            >
+              <span>Let&apos;s talk</span>
+              <ArrowUpRight
+                aria-hidden="true"
+                className="shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 group-hover:-translate-y-1.5"
+                size={44}
+              />
+            </a>
+          </div>
+          <a href="#top" className="nb-btn nb-btn--ghost w-fit shrink-0">
+            <ArrowUp size={13} aria-hidden="true" />
+            <span>Back to top</span>
+          </a>
+        </Reveal>
+
+        <div className="pt-8 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 font-mono text-xs text-paper-dim">
+          <p>
+            © {CURRENT_YEAR} {siteConfig.name} · built with React, TypeScript &amp; Tailwind
+          </p>
+          <p className="flex items-center gap-3">
+            <span>{siteConfig.alumniOf}</span>
+            {localTime && (
+              <>
+                <span className="text-line-strong" aria-hidden="true">·</span>
+                <span className="tabular-nums">IST {localTime}</span>
+              </>
+            )}
+          </p>
+        </div>
       </div>
     </footer>
   );

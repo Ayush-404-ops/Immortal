@@ -4,6 +4,7 @@ import { MotionProvider } from "./context/MotionContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import Shell from "./components/Shell";
 import Home from "./pages/Home";
+import NotFound from "./pages/NotFound";
 
 function HashRedirect({ target }: { target: string }) {
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function App() {
               <Route path="/" element={<Home />} />
               <Route path="/info" element={<HashRedirect target="#about" />} />
               <Route path="/work/:slug" element={<WorkHashRedirect />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </Shell>
         </BrowserRouter>
