@@ -50,7 +50,60 @@ export const ANNOUNCE_EVENT = "immortal-section-announce";
 export const ACTIVE_SECTION_EVENT = "immortal-section-active";
 
 let activeTransition: ViewTransition | null = null;
-let fallbackRaf = 0;
+let activeOverlayEl: HTMLElement | null = null;
+let activeOverlayTimer = 0;
+
+function clearTransitionOverlay() {
+  if (activeOverlayTimer) {
+    window.clearTimeout(activeOverlayTimer);
+    activeOverlayTimer = 0;
+  }
+  if (activeOverlayEl) {
+    activeOverlayEl.remove();
+    activeOverlayEl = null;
+  }
+}
+
+function spawnPortalRing(originX: number, originY: number, maxRadius: number) {
+  clearTransitionOverlay();
+  const ring = document.createElement("div");
+  ring.setAttribute("aria-hidden", "true");
+  ring.className = "vt-portal-ring";
+  ring.style.setProperty("--vt-x", `${Math.round(originX)}px`);
+  ring.style.setProperty("--vt-y", `${Math.round(originY)}px`);
+  ring.style.setProperty("--vt-r", `${Math.ceil(maxRadius)}px`);
+  document.body.appendChild(ring);
+  activeOverlayEl = ring;
+  activeOverlayTimer = window.setTimeout(() => {
+    clearTransitionOverlay();
+  }, 620);
+}
+
+function runCurtainFallback(onCoveredJump: () => void, onDone: () => void) {
+  clearTransitionOverlay();
+  const curtain = document.createElement("div");
+  curtain.setAttribute("aria-hidden", "true");
+  curtain.className = "vt-curtain";
+  curtain.innerHTML =
+    '<div class="vt-curtain__panel vt-curtain__panel--top"></div>' +
+    '<div class="vt-curtain__panel vt-curtain__panel--bottom"></div>';
+  document.body.appendChild(curtain);
+  activeOverlayEl = curtain;
+
+  // Slide in (260ms) -> instant jump while covered -> slide out (320ms) = 580ms total
+  requestAnimationFrame(() => {
+    curtain.dataset.phase = "in";
+  });
+
+  activeOverlayTimer = window.setTimeout(() => {
+    onCoveredJump();
+    curtain.dataset.phase = "out";
+    activeOverlayTimer = window.setTimeout(() => {
+      clearTransitionOverlay();
+      onDone();
+    }, 320);
+  }, 260);
+}
 
 export function supportsScrollTimeline(): boolean {
   if (typeof CSS === "undefined" || typeof CSS.supports !== "function") return false;
@@ -120,35 +173,6 @@ function announceAndFocus(id: SectionId) {
   );
 }
 
-function smoothFallbackScroll(targetY: number, onDone: () => void) {
-  if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
-  const startY = window.scrollY;
-  const delta = targetY - startY;
-  const duration = Math.min(600, Math.max(260, Math.abs(delta) * 0.32));
-  const startTime = performance.now();
-
-  const overlay = document.documentElement;
-  overlay.dataset.vt = "fallback";
-
-  function easeOutExpo(t: number): number {
-    return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-  }
-
-  function step(now: number) {
-    const t = Math.min(1, (now - startTime) / duration);
-    window.scrollTo({ top: startY + delta * easeOutExpo(t), behavior: "instant" });
-    if (t < 1) {
-      fallbackRaf = requestAnimationFrame(step);
-    } else {
-      fallbackRaf = 0;
-      delete overlay.dataset.vt;
-      onDone();
-    }
-  }
-
-  fallbackRaf = requestAnimationFrame(step);
-}
-
 /**
  * Unified section navigation used by Header, Mobile Drawer, Hero buttons,
  * Footer "Back to top", and Command Palette.
@@ -185,10 +209,7 @@ export function goToSection(id: string, options: GoToSectionOptions = {}) {
     }
     activeTransition = null;
   }
-  if (fallbackRaf) {
-    cancelAnimationFrame(fallbackRaf);
-    fallbackRaf = 0;
-  }
+  clearTransitionOverlay();
 
   // Update URL hash deliberately
   const nextHash = `#${cleanId}`;
@@ -211,28 +232,26 @@ export function goToSection(id: string, options: GoToSectionOptions = {}) {
     }
   };
 
-  // Reduced motion: instant jump + short subtle fade + focus + polite announce
+  // Reduced motion: instant jump + short 150ms fade + focus + polite announce
   if (reduced) {
     performJump();
     document.documentElement.dataset.vt = "reduced";
     window.setTimeout(() => {
       delete document.documentElement.dataset.vt;
-    }, 180);
+    }, 150);
     announceAndFocus(sectionId);
     return;
   }
 
-  // Fallback when View Transitions API is unavailable
+  // Fallback without View Transitions API: two-panel curtain around an instant jump (580ms)
   if (!supportsViewTransitions()) {
-    smoothFallbackScroll(getTargetScrollTop(targetEl), () => {
-      if (options.onNavigate) options.onNavigate(sectionId);
-      if (isWorkDeepLink) window.dispatchEvent(new HashChangeEvent("hashchange"));
+    runCurtainFallback(performJump, () => {
       announceAndFocus(sectionId);
     });
     return;
   }
 
-  // Configure circular clip-path wipe (far jumps) or vertical slide-fade (adjacent)
+  // View Transitions API: circular clip-path wipe + visible orange leading-edge ring (580ms)
   const root = document.documentElement;
   const originX = options.origin?.x ?? window.innerWidth * 0.5;
   const originY = options.origin?.y ?? 32;
@@ -248,6 +267,9 @@ export function goToSection(id: string, options: GoToSectionOptions = {}) {
   root.dataset.vt = distance >= 2 ? "portal" : "slide";
 
   try {
+    if (distance >= 2) {
+      spawnPortalRing(originX, originY, maxRadius);
+    }
     const transition = document.startViewTransition(() => {
       performJump();
     });
@@ -258,6 +280,7 @@ export function goToSection(id: string, options: GoToSectionOptions = {}) {
       .finally(() => {
         if (activeTransition === transition) activeTransition = null;
         delete root.dataset.vt;
+        clearTransitionOverlay();
         // Safari stale clip-path GPU layer mitigation: brief buffer + reflow
         requestAnimationFrame(() => {
           void root.offsetHeight;
@@ -266,6 +289,7 @@ export function goToSection(id: string, options: GoToSectionOptions = {}) {
       });
   } catch {
     delete root.dataset.vt;
+    clearTransitionOverlay();
     performJump();
     announceAndFocus(sectionId);
   }

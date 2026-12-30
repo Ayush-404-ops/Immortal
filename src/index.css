@@ -799,7 +799,78 @@ html[data-vt="portal"]::view-transition-old(root) {
 
 html[data-vt="portal"]::view-transition-new(root) {
   z-index: 2;
-  animation: portalReveal 560ms var(--ease-out-expo) both;
+  animation: portalReveal 580ms var(--ease-out-expo) both;
+}
+
+/* Visible orange leading-edge portal ring synchronized with portalReveal */
+@keyframes portalRingExpand {
+  0% {
+    clip-path: circle(0px at var(--vt-x, 50%) var(--vt-y, 32px));
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.65;
+  }
+  100% {
+    clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 32px));
+    opacity: 0;
+  }
+}
+
+.vt-portal-ring {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--vt-x, 50%) var(--vt-y, 32px),
+    transparent 0%,
+    rgba(255, 84, 0, 0.22) 65%,
+    var(--color-orange) 100%
+  );
+  animation: portalRingExpand 580ms var(--ease-out-expo) both;
+}
+
+/* Two-panel curtain fallback when View Transitions API is unavailable */
+.vt-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.vt-curtain__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50vh;
+  transition: transform 280ms var(--ease-out-expo);
+}
+
+.vt-curtain__panel--top {
+  top: 0;
+  background: var(--color-orange);
+  transform: translate3d(0, -100%, 0);
+}
+
+.vt-curtain__panel--bottom {
+  bottom: 0;
+  background: var(--color-ink-raised);
+  border-top: 2px solid var(--color-orange);
+  transform: translate3d(0, 100%, 0);
+}
+
+.vt-curtain[data-phase="in"] .vt-curtain__panel {
+  transform: translate3d(0, 0, 0);
+}
+
+.vt-curtain[data-phase="out"] .vt-curtain__panel--top {
+  transform: translate3d(0, -100%, 0);
+}
+
+.vt-curtain[data-phase="out"] .vt-curtain__panel--bottom {
+  transform: translate3d(0, 100%, 0);
 }
 
 /* Adjacent jump: quick vertical slide and fade */
