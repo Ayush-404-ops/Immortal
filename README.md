@@ -20,7 +20,7 @@ One-page personal engineering portfolio for **Ayush Patel** (B.Tech Computer Sci
 ## Design Tokens, Palettes & Motion
 
 - **Default palette (`ember`):** Warm two-color editorial system (`#14100D` / `#F8EEE8` + `#FF5400` orange fills, `#FF7029` dark accent text, `#D94600` large light display text, `#B83800` small light text). Verified via `node scripts/check-contrast.mjs` (`25/25 PASS`). All 7 previous palettes (`obsidian`, `emerald`, `cocoa`, `midnight`, `forest`, `mono`, `berry`) remain available via the `Colors` picker.
-- **Motion system:** Short non-blocking `"AP"` intro mark (`IntroMark.tsx`, session-once, excluded from SSR/prerendered HTML), accessible masked word-reveal headings (`SplitHeading.tsx`), stroke-drawn underlines/arrows, and GPU-composited parallax (`src/lib/useParallax.ts`). Every animation respects both OS `prefers-reduced-motion` and the header `Motion on/off` toggle. See [`docs/adr/006-award-style-redesign.md`](./docs/adr/006-award-style-redesign.md).
+- **Motion system & teleport navigation:** Unified `goToSection()` (`src/lib/motion.ts`) powers the header, mobile drawer, hero CTAs, footer, and command palette with View Transitions API circular/slide wipes, a sliding active nav pill, heading focus + `aria-live` announcements, native `@supports (animation-timeline: scroll())` effects, and SVG section seams. Every animation respects both OS `prefers-reduced-motion` and the header `Motion on/off` toggle. See [`docs/adr/006-award-style-redesign.md`](./docs/adr/006-award-style-redesign.md) and [`docs/adr/007-scroll-and-navigation-transitions.md`](./docs/adr/007-scroll-and-navigation-transitions.md).
 
 ## Tic-Tac-Toe
 

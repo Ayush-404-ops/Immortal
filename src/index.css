@@ -1073,6 +1073,16 @@ html[data-motion="reduced"] .back-to-top-ring {
   }
 }
 
+@media (forced-colors: active) {
+  .nav-indicator {
+    background: Highlight;
+    border: 2px solid ButtonText;
+  }
+  .back-to-top-ring {
+    stroke: Highlight;
+  }
+}
+
 /* ---------------------------------------------------------------------------
  * Motion policy: honor the manual "Motion off" toggle AND the OS setting.
  * Everything above degrades to a static, fully readable page.
