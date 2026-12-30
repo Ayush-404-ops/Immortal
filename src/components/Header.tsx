@@ -21,7 +21,13 @@ const SECTION_LINKS = [
 ] as const;
 
 export default function Header() {
-  const { reducedMotion, toggleMotion } = useMotionPreference();
+  const {
+    reducedMotion,
+    showOsHint,
+    toggleMotion,
+    enableMotionOverride,
+    dismissOsHint,
+  } = useMotionPreference();
   const { theme, toggleTheme } = useTheme();
   const [activeId, setActiveId] = useState<string>("work");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -262,6 +268,31 @@ export default function Header() {
       <div className="progress-rail" aria-hidden="true">
         <div ref={barRef} className="progress-bar" />
       </div>
+
+      {/* First-visit hint when OS forces reduced motion */}
+      {showOsHint && (
+        <div
+          role="status"
+          className="border-t border-line bg-ink-raised px-4 sm:px-8 py-2 text-xs font-mono flex flex-wrap items-center justify-center gap-3 text-paper-dim"
+        >
+          <span>Your system asks for reduced motion.</span>
+          <button
+            type="button"
+            onClick={enableMotionOverride}
+            className="text-signal font-bold underline underline-offset-4 hover:text-paper cursor-pointer"
+          >
+            Turn on effects?
+          </button>
+          <button
+            type="button"
+            onClick={dismissOsHint}
+            aria-label="Dismiss reduced motion hint"
+            className="text-paper-dim hover:text-paper cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Mobile drawer */}
       {mobileOpen && (

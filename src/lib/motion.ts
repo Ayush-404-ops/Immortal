@@ -66,7 +66,9 @@ export function supportsViewTransitions(): boolean {
 
 export function prefersReducedMotion(): boolean {
   if (typeof window === "undefined" || typeof document === "undefined") return false;
-  if (document.documentElement.dataset.motion === "reduced") return true;
+  const attr = document.documentElement.dataset.motion;
+  if (attr === "reduced") return true;
+  if (attr === "full") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 

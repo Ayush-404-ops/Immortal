@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { prefersReducedMotion } from "../lib/motion";
 
 type RevealTag = "div" | "section" | "article" | "li" | "header";
 
@@ -36,7 +37,7 @@ export default function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
 
     const rect = el.getBoundingClientRect();
     const startsInView = rect.top < window.innerHeight * 0.92;

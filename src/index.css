@@ -740,7 +740,7 @@ html[data-motion="reduced"] .win-line-draw {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .win-line-draw {
+  html:not([data-motion="full"]) .win-line-draw {
     animation: none !important;
     stroke-dashoffset: 0 !important;
   }
@@ -751,7 +751,7 @@ html[data-motion="reduced"] .confetti-piece {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .confetti-piece {
+  html:not([data-motion="full"]) .confetti-piece {
     display: none !important;
   }
 }
@@ -883,15 +883,15 @@ html[data-motion="reduced"] .nav-indicator {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-view-enter,
-  [data-arriving="true"] {
+  html:not([data-motion="full"]) .project-view-enter,
+  html:not([data-motion="full"]) [data-arriving="true"] {
     animation: none !important;
   }
-  .nav-indicator {
+  html:not([data-motion="full"]) .nav-indicator {
     transition: none !important;
   }
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  html:not([data-motion="full"])::view-transition-old(*),
+  html:not([data-motion="full"])::view-transition-new(*) {
     animation: none !important;
   }
 }
@@ -1058,14 +1058,14 @@ html[data-motion="reduced"] .back-to-top-ring {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-scroll-name,
-  .hero-scroll-thesis,
-  .hero-scroll-art,
-  .work-row-focus,
-  .play-cabinet-enter,
-  .footer-letstalk,
-  .seam-draw,
-  .back-to-top-ring {
+  html:not([data-motion="full"]) .hero-scroll-name,
+  html:not([data-motion="full"]) .hero-scroll-thesis,
+  html:not([data-motion="full"]) .hero-scroll-art,
+  html:not([data-motion="full"]) .work-row-focus,
+  html:not([data-motion="full"]) .play-cabinet-enter,
+  html:not([data-motion="full"]) .footer-letstalk,
+  html:not([data-motion="full"]) .seam-draw,
+  html:not([data-motion="full"]) .back-to-top-ring {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
@@ -1137,51 +1137,51 @@ html[data-motion="reduced"] .nb-btn:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html:not([data-motion="full"]) {
     scroll-behavior: auto !important;
   }
 
-  .intro-mark {
+  html:not([data-motion="full"]) .intro-mark {
     display: none !important;
   }
 
-  .split-word,
-  [data-reveal="hidden"] .split-word {
+  html:not([data-motion="full"]) .split-word,
+  html:not([data-motion="full"]) [data-reveal="hidden"] .split-word {
     transform: none !important;
     opacity: 1 !important;
   }
 
-  .hero-arrow-draw {
+  html:not([data-motion="full"]) .hero-arrow-draw {
     stroke-dashoffset: 0 !important;
     animation: none !important;
   }
 
-  *,
-  *::before,
-  *::after {
+  html:not([data-motion="full"]) *,
+  html:not([data-motion="full"]) *::before,
+  html:not([data-motion="full"]) *::after {
     animation: none !important;
     transition-duration: 0.001ms !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 
-  .reveal,
-  .reveal[data-reveal="hidden"] {
+  html:not([data-motion="full"]) .reveal,
+  html:not([data-motion="full"]) .reveal[data-reveal="hidden"] {
     opacity: 1 !important;
     transform: none !important;
   }
 
-  .draw {
+  html:not([data-motion="full"]) .draw {
     stroke-dashoffset: 0 !important;
   }
 
-  .sticky-note:hover,
-  .sticky-note:focus-within {
+  html:not([data-motion="full"]) .sticky-note:hover,
+  html:not([data-motion="full"]) .sticky-note:focus-within {
     transform: rotate(var(--note-angle, 0deg)) !important;
   }
 
-  .nb-card--lift:hover,
-  .nb-btn:hover {
+  html:not([data-motion="full"]) .nb-card--lift:hover,
+  html:not([data-motion="full"]) .nb-btn:hover {
     transform: none !important;
   }
 }
