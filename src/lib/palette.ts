@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type PaletteId = "ember" | "obsidian" | "emerald" | "cocoa" | "midnight" | "forest" | "mono" | "berry";
+export type PaletteId = "ember" | "aqua" | "obsidian" | "emerald" | "cocoa" | "midnight" | "forest" | "mono" | "berry";
 
 export interface PaletteOption {
   id: PaletteId;
@@ -11,6 +11,7 @@ export interface PaletteOption {
 
 export const PALETTES: readonly PaletteOption[] = [
   { id: "ember", name: "Ember", swatches: ["#14100d", "#ff5400", "#f8eee8", "#c9b9ae"] },
+  { id: "aqua", name: "Powder aqua", swatches: ["#eaf5f6", "#f4fafb", "#0b6579", "#5cc8dc"] },
   { id: "obsidian", name: "Obsidian cyan", swatches: ["#090c12", "#38bdf8", "#f8fafc", "#7dd3fc"] },
   { id: "emerald", name: "Obsidian emerald", swatches: ["#090c12", "#10b981", "#f8fafc", "#6ee7b7"] },
   { id: "cocoa", name: "Cocoa", swatches: ["#2a1e15", "#ff7a29", "#ffd86b", "#7fd6b0"] },

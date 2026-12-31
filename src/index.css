@@ -825,7 +825,7 @@ html[data-vt="portal"]::view-transition-new(root) {
   background: radial-gradient(
     circle at var(--vt-x, 50%) var(--vt-y, 32px),
     transparent 0%,
-    rgba(255, 84, 0, 0.22) 65%,
+    color-mix(in srgb, var(--color-orange) 22%, transparent) 65%,
     var(--color-orange) 100%
   );
   animation: portalRingExpand 580ms var(--ease-out-expo) both;

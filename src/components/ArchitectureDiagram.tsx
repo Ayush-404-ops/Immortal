@@ -141,7 +141,7 @@ export default function ArchitectureDiagram({
               }}
               className={`absolute z-10 min-w-[112px] sm:min-w-[138px] max-w-[165px] px-3 py-2 rounded-sm border text-left transition-all cursor-pointer ${
                 active
-                  ? "bg-ink border-signal shadow-[0_0_0_1px_rgba(255,122,41,0.45)]"
+                  ? "bg-ink border-signal shadow-[0_0_0_1px_var(--color-signal-dim)]"
                   : "bg-ink/95 border-line-strong hover:border-paper-dim"
               }`}
             >
