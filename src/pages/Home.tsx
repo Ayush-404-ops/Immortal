@@ -36,6 +36,30 @@ function SectionFallback({ label }: { label: string }) {
   );
 }
 
+function NextSectionCue({
+  targetId,
+  label,
+}: {
+  targetId: string;
+  label: string;
+}) {
+  return (
+    <div className="mt-12 flex justify-end">
+      <a
+        href={`#${targetId}`}
+        onClick={(e) => {
+          e.preventDefault();
+          goToSection(targetId, { origin: getOriginFromElement(e.currentTarget) });
+        }}
+        className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-paper-dim hover:text-signal transition-colors"
+      >
+        <span>Next: {label}</span>
+        <ArrowDown size={12} aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
+
 export default function Home() {
   const [copied, setCopied] = useState(false);
   const [gameOpen, setGameOpen] = useState(false);
@@ -162,7 +186,7 @@ export default function Home() {
       <section
         id="work"
         aria-labelledby="heading-work"
-        className="scroll-section py-24 sm:py-32"
+        className="scroll-section work-section-reveal py-24 sm:py-32"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-8">
           <SectionHeading
@@ -173,6 +197,7 @@ export default function Home() {
             color="var(--color-orange)"
           />
           <WorkEditorialIndex />
+          <NextSectionCue targetId="about" label="How I think" />
         </div>
       </section>
 
@@ -217,7 +242,7 @@ export default function Home() {
             </Reveal>
 
             <Reveal
-              className="col-span-4 md:col-span-5 md:pl-6 border-t md:border-t-0 md:border-l border-line pt-6 md:pt-0 divide-y divide-line"
+              className="col-span-4 md:col-span-5 md:pl-6 border-t md:border-t-0 md:border-l border-line pt-6 md:pt-0 divide-y divide-line about-facts-enter"
               from="right"
               delay={120}
             >
@@ -251,8 +276,11 @@ export default function Home() {
               </div>
             </Reveal>
           </div>
+          <NextSectionCue targetId="stack" label="Stack" />
         </div>
       </section>
+
+      <SectionSeam />
 
       {/* 4. Stack (#stack) */}
       <section
@@ -271,6 +299,7 @@ export default function Home() {
           />
 
           <StackTerminalTiles />
+          <NextSectionCue targetId="play" label="Take a break" />
         </div>
       </section>
 
@@ -297,6 +326,7 @@ export default function Home() {
               <TicTacToe />
             </LazySection>
           </Reveal>
+          <NextSectionCue targetId="notes" label="Visitor wall" />
         </div>
       </section>
 
@@ -323,14 +353,17 @@ export default function Home() {
               <NotesWall />
             </LazySection>
           </Reveal>
+          <NextSectionCue targetId="contact" label="Contact" />
         </div>
       </section>
+
+      <SectionSeam />
 
       {/* 7. Contact (#contact) — bold full-bleed accent band */}
       <section
         id="contact"
         aria-labelledby="heading-contact"
-        className="scroll-section band-accent py-24 sm:py-32"
+        className="scroll-section band-accent contact-iris py-24 sm:py-32"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-8">
           <SectionHeading

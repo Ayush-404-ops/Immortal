@@ -732,7 +732,9 @@ export function WorkEditorialIndex() {
           <article
             key={p.slug}
             id={`work-${p.slug}`}
-            className="scroll-section nb-card nb-card--lift work-row-focus overflow-hidden"
+            className={`scroll-section nb-card nb-card--lift overflow-hidden ${
+              idx % 2 === 0 ? "work-row-left" : "work-row-right"
+            }`}
             style={{ ["--accent" as string]: accent } as CSSProperties}
           >
             <button

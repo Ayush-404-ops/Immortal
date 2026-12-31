@@ -438,7 +438,7 @@ export function StackTerminalTiles() {
                       aria-pressed={isSelected}
                       onClick={() => setSelected(item)}
                       onKeyDown={(e) => handleTileKeyDown(e, globalIdx)}
-                      className={`group relative rounded-xl border px-3 py-2.5 flex items-center gap-2.5 text-left transition-all duration-150 cursor-pointer ${
+                      className={`stack-tile-enter group relative rounded-xl border px-3 py-2.5 flex items-center gap-2.5 text-left transition-all duration-150 cursor-pointer ${
                         isSelected
                           ? "border-orange bg-ink-surface -translate-y-0.5"
                           : "border-line bg-ink-raised hover:border-line-strong hover:-translate-y-0.5"

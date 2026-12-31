@@ -1005,39 +1005,101 @@ html[data-motion="reduced"] .nav-indicator {
     }
   }
 
-  @keyframes workRowFocus {
-    0% {
-      opacity: 0.72;
-      transform: translate3d(0, 10px, 0);
+  @keyframes workSectionReveal {
+    from {
+      clip-path: inset(12% 0 0 0);
     }
-    45%,
-    55% {
+    to {
+      clip-path: inset(0% 0 0 0);
+    }
+  }
+
+  @keyframes workRowLeft {
+    0% {
+      opacity: 0.65;
+      transform: translate3d(-24px, 0, 0);
+    }
+    40%,
+    60% {
       opacity: 1;
       transform: translate3d(0, 0, 0);
     }
     100% {
-      opacity: 0.82;
-      transform: translate3d(0, -4px, 0);
+      opacity: 0.78;
+      transform: translate3d(0, -3px, 0);
+    }
+  }
+
+  @keyframes workRowRight {
+    0% {
+      opacity: 0.65;
+      transform: translate3d(24px, 0, 0);
+    }
+    40%,
+    60% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    100% {
+      opacity: 0.78;
+      transform: translate3d(0, -3px, 0);
+    }
+  }
+
+  @keyframes aboutFactsEnter {
+    from {
+      opacity: 0.55;
+      transform: translate3d(34px, 0, 0) rotate(2.5deg);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+  }
+
+  @keyframes stackTilePop {
+    from {
+      opacity: 0.5;
+      transform: translate3d(12px, 16px, 0) scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
     }
   }
 
   @keyframes playCabinetEnter {
     from {
-      transform: scale(0.93) rotate(-1.5deg);
+      transform: scale(0.9) rotate(-2deg);
+      clip-path: circle(18% at 50% 50%);
       opacity: 0.75;
     }
     to {
       transform: scale(1) rotate(0deg);
+      clip-path: circle(100% at 50% 50%);
       opacity: 1;
     }
   }
 
-  @keyframes footerGrow {
+  @keyframes contactIris {
     from {
-      transform: scale(0.94);
-      opacity: 0.7;
+      clip-path: circle(12% at 22% 50%);
     }
     to {
+      clip-path: circle(140% at 22% 50%);
+    }
+  }
+
+  @keyframes footerGrow {
+    0% {
+      transform: scale(0.9);
+      opacity: 0.7;
+    }
+    70% {
+      transform: scale(1.03);
+      opacity: 1;
+    }
+    100% {
       transform: scale(1);
       opacity: 1;
     }
@@ -1079,21 +1141,51 @@ html[data-motion="reduced"] .nav-indicator {
     animation-range: exit 0% exit 95%;
   }
 
-  .work-row-focus {
-    animation: workRowFocus 1ms linear both;
+  .work-section-reveal {
+    animation: workSectionReveal 1ms linear both;
     animation-timeline: view();
-    animation-range: entry 10% exit 90%;
+    animation-range: entry 0% cover 28%;
+  }
+
+  .work-row-left {
+    animation: workRowLeft 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 5% exit 90%;
+  }
+
+  .work-row-right {
+    animation: workRowRight 1ms linear both;
+    animation-timeline: view();
+    animation-range: entry 5% exit 90%;
+  }
+
+  .about-facts-enter {
+    animation: aboutFactsEnter 1ms var(--ease-out-expo) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+
+  .stack-tile-enter {
+    animation: stackTilePop 1ms var(--ease-spring) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 36%;
   }
 
   .play-cabinet-enter {
     animation: playCabinetEnter 1ms var(--ease-out-expo) both;
     animation-timeline: view();
-    animation-range: entry 0% cover 42%;
+    animation-range: entry 0% cover 44%;
+  }
+
+  .contact-iris {
+    animation: contactIris 1ms var(--ease-out-expo) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 38%;
   }
 
   .footer-letstalk {
     transform-origin: left bottom;
-    animation: footerGrow 1ms var(--ease-out-expo) both;
+    animation: footerGrow 1ms var(--ease-spring) both;
     animation-timeline: view();
     animation-range: entry 0% cover 45%;
   }
@@ -1117,13 +1209,19 @@ html[data-motion="reduced"] .nav-indicator {
 html[data-motion="reduced"] .hero-scroll-name,
 html[data-motion="reduced"] .hero-scroll-thesis,
 html[data-motion="reduced"] .hero-scroll-art,
-html[data-motion="reduced"] .work-row-focus,
+html[data-motion="reduced"] .work-section-reveal,
+html[data-motion="reduced"] .work-row-left,
+html[data-motion="reduced"] .work-row-right,
+html[data-motion="reduced"] .about-facts-enter,
+html[data-motion="reduced"] .stack-tile-enter,
 html[data-motion="reduced"] .play-cabinet-enter,
+html[data-motion="reduced"] .contact-iris,
 html[data-motion="reduced"] .footer-letstalk,
 html[data-motion="reduced"] .seam-draw,
 html[data-motion="reduced"] .back-to-top-ring {
   animation: none !important;
   transform: none !important;
+  clip-path: none !important;
   opacity: 1 !important;
   stroke-dashoffset: 0 !important;
 }
@@ -1132,13 +1230,19 @@ html[data-motion="reduced"] .back-to-top-ring {
   html:not([data-motion="full"]) .hero-scroll-name,
   html:not([data-motion="full"]) .hero-scroll-thesis,
   html:not([data-motion="full"]) .hero-scroll-art,
-  html:not([data-motion="full"]) .work-row-focus,
+  html:not([data-motion="full"]) .work-section-reveal,
+  html:not([data-motion="full"]) .work-row-left,
+  html:not([data-motion="full"]) .work-row-right,
+  html:not([data-motion="full"]) .about-facts-enter,
+  html:not([data-motion="full"]) .stack-tile-enter,
   html:not([data-motion="full"]) .play-cabinet-enter,
+  html:not([data-motion="full"]) .contact-iris,
   html:not([data-motion="full"]) .footer-letstalk,
   html:not([data-motion="full"]) .seam-draw,
   html:not([data-motion="full"]) .back-to-top-ring {
     animation: none !important;
     transform: none !important;
+    clip-path: none !important;
     opacity: 1 !important;
     stroke-dashoffset: 0 !important;
   }
